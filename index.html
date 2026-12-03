@@ -419,29 +419,36 @@ nav{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-f
     <h1>Materiais</h1><p class="sub">Conteúdos, exercícios e resumos por disciplina</p>
     <div class="subj" id="mchips" style="justify-content:flex-start"></div>
     <input class="in" id="mq" placeholder="Buscar nos materiais" style="margin-bottom:12px">
-    <button class="btn" id="mprac" style="width:100%;margin-bottom:12px">Simular exercícios</button>
+    <div class="two" style="margin-bottom:12px">
+      <button class="btn" id="mprac" type="button">Simular exercícios</button>
+      <button class="btn s" id="mgenbase" type="button">Gerar novos pela base</button>
+    </div>
     <div id="pracbox"></div>
     <div id="mlist"></div>
-    <details class="card" id="mcard"><summary class="tt">Adicionar material, link ou anexo</summary><div class="fgrid">
-      <div class="two">
-        <select class="in" id="mk" aria-label="Tipo de material"></select>
-        <input class="in" id="ms" list="msubjlist" placeholder="Disciplina">
-      </div>
-      <datalist id="msubjlist"></datalist>
-      <input class="in" id="mt" placeholder="Título (ex.: Slides Aula 04, Lista de Derivadas)">
-      <input class="in" type="url" id="murl" placeholder="Link externo (opcional, ex.: https://drive.google.com/...)">
-      <div class="dropzone" id="mdrop">
-        <input type="file" id="mfile" hidden>
-        <div style="font-weight:700;font-size:14px;color:var(--g)">+ Anexar arquivo (PDF, imagem, slide, doc)</div>
-        <div class="cap" id="mfileinfo">Toque ou arraste um arquivo aqui (até 25 MB)</div>
-        <button type="button" class="pl" id="mfileclear" style="display:none;margin:8px auto 0;cursor:pointer;color:var(--urg)">Remover anexo</button>
-      </div>
-      <textarea class="in" id="mb" rows="3" placeholder="Anotações, conteúdo ou enunciado (opcional se houver link ou anexo)"></textarea>
-      <textarea class="in" id="ma" rows="2" placeholder="Resposta / gabarito (para exercícios)"></textarea>
-      <button class="btn" id="madd" type="button">Salvar material</button><div class="cap" id="mmsg"></div></div></details>
-    <details class="card" id="mgen" style="display:none"><summary class="tt">Gerar exercícios com Claude</summary><div class="fgrid">
+    <details class="card" id="mcard" open><summary class="tt">Adicionar material, link ou anexo</summary>
+      <form class="fgrid" id="mform" novalidate>
+        <div class="two">
+          <select class="in" id="mk" aria-label="Tipo de material"></select>
+          <input class="in" id="ms" list="msubjlist" placeholder="Disciplina">
+        </div>
+        <datalist id="msubjlist"></datalist>
+        <input class="in" id="mt" placeholder="Título (ex.: Slides Aula 04, Lista de Derivadas)">
+        <input class="in" type="url" id="murl" placeholder="Link externo (opcional, ex.: https://drive.google.com/...)">
+        <div class="dropzone" id="mdrop" role="button" tabindex="0">
+          <input type="file" id="mfile" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
+          <div style="font-weight:700;font-size:14px;color:var(--g)">+ Anexar arquivo (PDF, imagem, slide, doc)</div>
+          <div class="cap" id="mfileinfo">Toque ou arraste um arquivo aqui (até 25 MB)</div>
+          <button type="button" class="pl" id="mfileclear" style="display:none;margin:8px auto 0;cursor:pointer;color:var(--urg)">Remover anexo</button>
+        </div>
+        <textarea class="in" id="mb" rows="3" placeholder="Anotações, conteúdo ou enunciado (opcional se houver link ou anexo)"></textarea>
+        <textarea class="in" id="ma" rows="2" placeholder="Resposta / gabarito (para exercícios)"></textarea>
+        <button class="btn" id="madd" type="submit">Salvar material</button>
+        <div class="cap" id="mmsg" style="font-weight:500"></div>
+      </form>
+    </details>
+    <details class="card" id="mgen" style="display:none"><summary class="tt">Gerar exercícios com IA</summary><div class="fgrid">
       <input class="in" id="gs" placeholder="Disciplina"><input class="in" id="gt" placeholder="Tópico (ex.: integrais por partes)">
-      <button class="btn" id="ggo">Gerar 3 exercícios</button><div class="cap" id="gmsg"></div></div></details>
+      <button class="btn" id="ggo" type="button">Gerar 3 exercícios</button><div class="cap" id="gmsg"></div></div></details>
   </section>
 
   <nav id="nav"></nav>
@@ -498,19 +505,23 @@ function ensureCourse(nm,extra={}){
  return c;
 }
 const save=(strict=false)=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){if(strict)throw e}};
-/* IndexedDB para arquivos anexados sem limite apertado do localStorage */
+/* IndexedDB com timeout seguro para arquivos anexados */
 const matDB=(()=>{let p=null;
- const open=()=>p||(p=new Promise((res,rej)=>{
-  if(!window.indexedDB)return rej(new Error("no-idb"));
-  const req=indexedDB.open("aura-files-v1",1);
-  req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains("files"))db.createObjectStore("files")};
-  req.onsuccess=()=>res(req.result);
-  req.onerror=()=>rej(req.error);
- }));
+ const withTimeout=(prom,ms=800)=>Promise.race([prom,new Promise((_,rej)=>setTimeout(()=>rej(new Error("idb-timeout")),ms))]);
+ const open=()=>p||(p=withTimeout(new Promise((res,rej)=>{
+  try{
+   if(!window.indexedDB)return rej(new Error("no-idb"));
+   const req=indexedDB.open("aura-files-v1",1);
+   req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains("files"))db.createObjectStore("files")};
+   req.onsuccess=()=>res(req.result);
+   req.onerror=()=>rej(req.error||new Error("idb-err"));
+   req.onblocked=()=>rej(new Error("idb-blocked"));
+  }catch(e){rej(e)}
+ }),900));
  return{
-  async put(id,blobOrFile){const db=await open();return new Promise((res,rej)=>{const tx=db.transaction("files","readwrite");tx.objectStore("files").put(blobOrFile,String(id));tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})},
-  async get(id){const db=await open();return new Promise((res,rej)=>{const tx=db.transaction("files","readonly");const r=tx.objectStore("files").get(String(id));r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error)})},
-  async del(id){const db=await open();return new Promise((res,rej)=>{const tx=db.transaction("files","readwrite");tx.objectStore("files").delete(String(id));tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
+  async put(id,blobOrFile){const db=await open();return withTimeout(new Promise((res,rej)=>{const tx=db.transaction("files","readwrite");tx.objectStore("files").put(blobOrFile,String(id));tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)}),1200)},
+  async get(id){const db=await open();return withTimeout(new Promise((res,rej)=>{const tx=db.transaction("files","readonly");const r=tx.objectStore("files").get(String(id));r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error)}),900)},
+  async del(id){try{const db=await open();return await withTimeout(new Promise((res,rej)=>{const tx=db.transaction("files","readwrite");tx.objectStore("files").delete(String(id));tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)}),800)}catch(e){}}
  };
 })();
 
@@ -1058,7 +1069,7 @@ $("s-turmas").addEventListener("change",e=>{
 
 /* Materiais */
 const MK={conteudo:["Conteúdo","var(--c-fac)"],exercicio:["Exercício","var(--terra)"],resumo:["Resumo","var(--c-tra)"],link:["Link","var(--sage)"],anexo:["Anexo","var(--g)"]};
-if(!S.mats)S.mats=[];
+if(!Array.isArray(S.mats))S.mats=[];
 let mSub="Todas",mQ="",prac=null,pendingFile=null;
 const blobCache=new Map();
 const normUrl=u=>{const s=String(u||"").trim();if(!s)return"";return /^https?:\/\//i.test(s)?s:"https://"+s};
@@ -1076,12 +1087,14 @@ function hydrateMatFiles(){
   }).catch(()=>{});
  });
 }
-function mats(){const subList=allSubjects(),subs=["Todas",...subList];if(!subs.includes(mSub))mSub="Todas";
- $("mchips").innerHTML=subs.map(s=>`<button class="${s===mSub?"on":""}" data-s="${esc(s)}">${esc(s)}</button>`).join("");
+function mats(){
+ const listEl=$("mlist");if(!listEl)return;
+ const subList=allSubjects(),subs=["Todas",...subList];if(!subs.includes(mSub))mSub="Todas";
+ $("mchips").innerHTML=subs.map(s=>`<button type="button" class="${s===mSub?"on":""}" data-s="${esc(s)}">${esc(s)}</button>`).join("");
  const dlEl=$("msubjlist");if(dlEl)dlEl.innerHTML=subList.map(s=>`<option value="${esc(s)}">`).join("");
  if(typeof syncFocoSubs==="function")syncFocoSubs();
- const L=S.mats.filter(m=>(mSub==="Todas"||m.s===mSub)&&(!mQ||(m.t+m.b+m.s+(m.url||"")+(m.file&&m.file.name||"")).toLowerCase().includes(mQ)));
- $("mlist").innerHTML=L.map(m=>{
+ const L=S.mats.filter(m=>(mSub==="Todas"||m.s===mSub)&&(!mQ||(String(m.t||"")+String(m.b||"")+String(m.s||"")+(m.url||"")+(m.file&&m.file.name||"")).toLowerCase().includes(mQ)));
+ listEl.innerHTML=L.map(m=>{
   const K=MK[m.k]||MK.conteudo;
   const rawUrl=m.url||(m.k==="link"&&/^(https?:\/\/|www\.)/i.test((m.b||"").trim())?m.b.trim():"");
   const cleanUrl=normUrl(rawUrl);
@@ -1091,42 +1104,172 @@ function mats(){const subList=allSubjects(),subs=["Todas",...subList];if(!subs.i
   const isImg=m.file&&fHref&&/^image\//i.test(m.file.type||"");
   const fileCard=m.file?`
    ${isImg?`<img src="${fHref}" alt="${esc(m.file.name)}" style="width:100%;max-height:190px;object-fit:cover;border-radius:12px;margin-top:10px;border:1px solid var(--line)">`:""}
-   <a class="mat-att" ${fHref?`href="${fHref}" download="${esc(m.file.name)}"`:`href="#" data-fmiss="${m.id}"`}>
+   <a class="mat-att" ${fHref?`href="${fHref}" download="${esc(m.file.name)}"`:`href="#" onclick="return false"`}>
     <span class="mat-att-ic">${esc(fileExt(m.file.name))}</span>
-    <span style="flex:1;min-width:0"><span style="display:block;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.file.name)}</span><span class="cap">${fmtBytes(m.file.size)} · ${fHref?"toque para baixar":"carregando arquivo..."}</span></span>
+    <span style="flex:1;min-width:0"><span style="display:block;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.file.name)}</span><span class="cap">${fmtBytes(m.file.size)} · ${fHref?"toque para baixar":"anexado nesta sessão"}</span></span>
     <span class="cap" style="color:var(--g);font-weight:700">Baixar ↓</span>
    </a>`:"";
-  return `<div class="card"><div class="row"><span class="pl"><i class="dot" style="background:${K[1]}"></i>${K[0]}</span><span class="cap">${esc(m.s)}</span><button class="del" data-mdel="${m.id}" aria-label="Remover" style="margin-left:auto">×</button></div><div class="tt" style="margin:6px 0 4px">${esc(m.t)}</div>${bodyTxt?`<div class="pre">${esc(bodyTxt)}</div>`:""}${linkCard}${fileCard}${m.k==="exercicio"?`<details><summary class="cap" style="margin-top:8px">Ver resposta · acertos ${(m.st&&m.st.ok)||0}/${(m.st&&m.st.n)||0}</summary><div class="pre ans">${esc(m.a||"Sem gabarito cadastrado.")}</div></details>`:""}</div>`}).join("")||'<div class="cap">Nenhum material aqui ainda. Adicione conteúdos, links ou anexos abaixo.</div>';
+  const stOk=(m.st&&m.st.ok)||0,stN=(m.st&&m.st.n)||0;
+  return `<div class="card"><div class="row"><span class="pl"><i class="dot" style="background:${K[1]}"></i>${K[0]}</span><span class="cap">${esc(m.s)}</span><button type="button" class="del" data-mdel="${m.id}" aria-label="Remover" style="margin-left:auto">×</button></div><div class="tt" style="margin:6px 0 4px">${esc(m.t)}</div>${bodyTxt?`<div class="pre">${esc(bodyTxt)}</div>`:""}${linkCard}${fileCard}${m.k==="exercicio"?`<details><summary class="cap" style="margin-top:8px">Ver resposta · acertos ${stOk}/${stN}</summary><div class="pre ans">${esc(m.a||"Sem gabarito cadastrado.")}</div></details>`:""}</div>`}).join("")||'<div class="cap" style="grid-column:1/-1">Nenhum material aqui ainda. Adicione conteúdos, links ou anexos abaixo.</div>';
  hydrateMatFiles();
  drawPrac()}
-function drawPrac(){const el=$("pracbox");if(!prac){el.innerHTML="";return}
- if(prac.i>=prac.q.length){el.innerHTML=`<div class="card" style="text-align:center"><div class="big">${prac.ok}/${prac.q.length}</div><div class="cap" style="margin-bottom:12px">Simulado concluído</div><button class="btn" data-m="end">Fechar</button></div>`;return}
+
+function drawPrac(){
+ const el=$("pracbox");if(!el)return;
+ if(!prac){el.innerHTML="";return}
+ if(prac.i>=prac.q.length){el.innerHTML=`<div class="card" style="text-align:center"><div class="big">${prac.ok}/${prac.q.length}</div><div class="cap" style="margin-bottom:12px">Simulado concluído</div><button type="button" class="btn" data-m="end">Fechar</button></div>`;return}
  const q=prac.q[prac.i];
- el.innerHTML=`<div class="card" style="border-color:var(--sage)"><div class="cap">Questão ${prac.i+1} de ${prac.q.length} · ${esc(q.s)}</div><div class="tt" style="margin:4px 0">${esc(q.t)}</div><div class="pre">${esc(q.b)}</div>${prac.show?`<div class="pre ans"><b>Resposta</b><br>${esc(q.a||"Sem gabarito cadastrado.")}</div><div class="two" style="margin-top:12px"><button class="btn s" data-m="no">Errei</button><button class="btn" data-m="yes">Acertei</button></div>`:`<textarea class="in" rows="3" placeholder="Rascunhe sua resposta" style="margin:12px 0 8px"></textarea><button class="btn" data-m="show" style="width:100%">Ver resposta</button>`}<button class="btn s" data-m="end" style="width:100%;margin-top:8px;height:40px">Encerrar</button></div>`}
+ el.innerHTML=`<div class="card" style="border-color:var(--sage)"><div class="cap">Questão ${prac.i+1} de ${prac.q.length} · ${esc(q.s)}</div><div class="tt" style="margin:4px 0">${esc(q.t)}</div><div class="pre">${esc(q.b)}</div>${prac.show?`<div class="pre ans"><b>Resposta</b><br>${esc(q.a||"Sem gabarito cadastrado.")}</div><div class="two" style="margin-top:12px"><button type="button" class="btn s" data-m="no">Errei</button><button type="button" class="btn" data-m="yes">Acertei</button></div>`:`<textarea class="in" rows="3" placeholder="Rascunhe sua resposta" style="margin:12px 0 8px"></textarea><button type="button" class="btn" data-m="show" style="width:100%">Ver resposta</button>`}<button type="button" class="btn s" data-m="end" style="width:100%;margin-top:8px;height:40px">Encerrar</button></div>`}
+
 function setPendingFile(f){
  if(!f)return;
  if(f.size>25*1024*1024){$("mmsg").textContent="Arquivo acima de 25 MB. Para arquivos muito pesados, cole o link do Drive acima.";return}
  pendingFile=f;
  $("mfileinfo").textContent=`Pronto para salvar: ${f.name} (${fmtBytes(f.size)})`;
  $("mfileclear").style.display="inline-flex";
- $("mmsg").textContent="";
+ $("mmsg").style.color="var(--g)";
+ $("mmsg").textContent="Arquivo anexado. Clique em Salvar material para adicionar à base.";
  if(!$("mt").value.trim())$("mt").value=f.name.replace(/\.[^.]+$/,"");
  if($("mk").value==="conteudo")$("mk").value="anexo";
 }
 function clearPendingFile(){
  pendingFile=null;
- $("mfile").value="";
+ const inp=$("mfile");if(inp)inp.value="";
  $("mfileinfo").textContent="Toque ou arraste um arquivo aqui (até 25 MB)";
  $("mfileclear").style.display="none";
 }
+
 $("mdrop").addEventListener("click",e=>{if(e.target.id==="mfileclear")return;$("mfile").click()});
+$("mdrop").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("mfile").click()}});
 $("mdrop").addEventListener("dragover",e=>{e.preventDefault();$("mdrop").style.borderColor="var(--g)"});
 $("mdrop").addEventListener("dragleave",()=>{$("mdrop").style.borderColor=""});
 $("mdrop").addEventListener("drop",e=>{e.preventDefault();$("mdrop").style.borderColor="";if(e.dataTransfer.files&&e.dataTransfer.files[0])setPendingFile(e.dataTransfer.files[0])});
-$("mfileclear").addEventListener("click",e=>{e.stopPropagation();clearPendingFile()});
-$("mfile").addEventListener("change",e=>{const f=e.target.files[0];if(f)setPendingFile(f)});
+$("mfileclear").addEventListener("click",e=>{e.stopPropagation();clearPendingFile();$("mmsg").textContent=""});
+$("mfile").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(f)setPendingFile(f)});
 const fileToDataURL=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(f)});
-$("s-materiais").addEventListener("click",async e=>{const t=e.target,b=t.closest("button");if(!b)return;
+
+async function saveNewMaterial(){
+ const msgEl=$("mmsg");
+ msgEl.style.color="var(--mute)";
+ let k=$("mk").value||"conteudo",ti=$("mt").value.trim(),bo=$("mb").value.trim(),url=normUrl($("murl").value);
+ const f=pendingFile;
+ if(!url&&/^(https?:\/\/|www\.)\S+$/i.test(bo)){url=normUrl(bo);bo=""}
+ if(!ti&&f)ti=f.name.replace(/\.[^.]+$/,"")||f.name;
+ if(!ti&&url)ti=url.replace(/^https?:\/\//i,"").slice(0,48);
+ if(!ti){msgEl.style.color="var(--urg)";msgEl.textContent="Informe um título para o material.";$("mt").focus();return}
+ if(!bo&&!url&&!f){msgEl.style.color="var(--urg)";msgEl.textContent="Adicione um texto, um link ou um arquivo anexo.";return}
+ if(k==="conteudo"&&url&&!bo&&!f)k="link";
+ if(k==="conteudo"&&f&&!bo&&!url)k="anexo";
+
+ const id=Date.now();
+ const subj=$("ms").value.trim()||(mSub!=="Todas"?mSub:"Geral");
+ let fileMeta=null;
+ if(f){
+  msgEl.textContent="Salvando anexo na base...";
+  const objUrl=URL.createObjectURL(f);
+  blobCache.set(String(id),objUrl);
+  fileMeta={name:f.name,type:f.type||"application/octet-stream",size:f.size};
+  let storedInIdb=false;
+  try{
+   await matDB.put(id,f);
+   storedInIdb=true;
+  }catch(err){
+   storedInIdb=false;
+  }
+  if(!storedInIdb&&f.size<=2.8*1024*1024){
+   try{fileMeta.data=await fileToDataURL(f)}catch(e2){}
+  }
+ }
+
+ const m={id,k,s:subj,t:ti,b:bo,url:url||"",file:fileMeta};
+ if(k==="exercicio"){m.a=$("ma").value.trim();m.st={ok:0,n:0}}
+ S.mats.push(m);
+ try{
+  save(true);
+ }catch(err){
+  if(m.file&&m.file.data){
+   delete m.file.data;
+   try{save(true)}catch(e2){S.mats.pop();msgEl.style.color="var(--urg)";msgEl.textContent="Espaço do navegador cheio.";return}
+  }else{
+   S.mats.pop();
+   msgEl.style.color="var(--urg)";
+   msgEl.textContent="Espaço do navegador cheio.";
+   return;
+  }
+ }
+
+ ["mt","mb","ma","murl"].forEach(i=>$(i).value="");
+ clearPendingFile();
+ if(mSub!=="Todas"&&mSub.toLowerCase()!==subj.toLowerCase())mSub=subj;
+ if(mQ){mQ="";$("mq").value=""}
+ msgEl.style.color="var(--g)";
+ msgEl.textContent="Material adicionado à base com sucesso!";
+ mats();
+ $("mlist").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+$("mform").addEventListener("submit",e=>{e.preventDefault();saveNewMaterial()});
+
+function buildPracticeFromBase(){
+ const pool=S.mats.filter(m=>mSub==="Todas"||m.s===mSub);
+ if(!pool.length){
+  $("mmsg").style.color="var(--urg)";
+  $("mmsg").textContent="Adicione conteúdos, resumos, anexos ou exercícios nesta disciplina primeiro para gerar questões pela base.";
+  return;
+ }
+ const generated=[];
+ const existingEx=pool.filter(m=>m.k==="exercicio");
+ existingEx.forEach(ex=>{
+  if(!ex.st)ex.st={ok:0,n:0};
+  generated.push(ex);
+ });
+ const notes=pool.filter(m=>m.k!=="exercicio");
+ notes.forEach((item,idx)=>{
+  const txt=(item.b||"").trim();
+  const sentences=txt.split(/[.!?
+]+/).map(s=>s.trim()).filter(s=>s.length>=18);
+  if(sentences.length){
+   const keyLine=sentences[0];
+   const words=keyLine.split(/\s+/);
+   const prompt=words.length>6
+    ?`Com base em "${item.t}", complete ou explique o conceito central:
+"${words.slice(0,Math.ceil(words.length*0.65)).join(" ")} ..."`
+    :`Explique com suas palavras o ponto principal de "${item.t}":
+"${keyLine}"`;
+   generated.push({
+    id:"sim-"+item.id+"-"+idx,
+    k:"exercicio",
+    s:item.s,
+    t:`Revisão ativa · ${item.t}`,
+    b:prompt,
+    a:txt,
+    st:{ok:0,n:0},
+    ephemeral:true
+   });
+  }else{
+   const ref=item.file?`arquivo "${item.file.name}"`:item.url?`link ${item.url}`:`material "${item.t}"`;
+   generated.push({
+    id:"sim-"+item.id+"-"+idx,
+    k:"exercicio",
+    s:item.s,
+    t:`Autoavaliação · ${item.t}`,
+    b:`Revise o ${ref} da disciplina ${item.s} e escreva os 3 pontos mais importantes que você lembra sem consultar.`,
+    a:`Consulte "${item.t}" (${item.file?item.file.name:item.url||"seu resumo"}) para conferir sua resposta.`,
+    st:{ok:0,n:0},
+    ephemeral:true
+   });
+  }
+ });
+ const shuffled=generated.sort((a,b)=>((a.st&&a.st.ok)||0)/(((a.st&&a.st.n)||1))-((b.st&&b.st.ok)||0)/(((b.st&&b.st.n)||1)));
+ prac={q:shuffled,i:0,ok:0,show:false};
+ $("mmsg").style.color="var(--g)";
+ $("mmsg").textContent=`Simulado criado com ${shuffled.length} ${shuffled.length>1?"questões":"questão"} a partir da sua base.`;
+ drawPrac();
+ $("pracbox").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+$("s-materiais").addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
  if(b.dataset.s){mSub=b.dataset.s;mats();return}
  if(b.dataset.mdel){
   const mid=b.dataset.mdel;
@@ -1138,50 +1281,29 @@ $("s-materiais").addEventListener("click",async e=>{const t=e.target,b=t.closest
  const a=b.dataset.m;
  if(a==="end"){prac=null;drawPrac();return}
  if(a==="show"){prac.show=true;drawPrac();return}
- if(a==="yes"||a==="no"){const q=prac.q[prac.i];q.st.n++;if(a==="yes"){q.st.ok++;prac.ok++}prac.i++;prac.show=false;save();drawPrac();return}
- if(b.id==="mprac"){const q=S.mats.filter(m=>m.k==="exercicio"&&(mSub==="Todas"||m.s===mSub)).sort((x,y)=>x.st.ok/(x.st.n||1)-y.st.ok/(y.st.n||1));
-  if(!q.length){$("mmsg").textContent="Cadastre exercícios nesta disciplina para simular.";return}
-  prac={q,i:0,ok:0,show:false};drawPrac();$("pracbox").scrollIntoView({block:"nearest"});return}
- if(b.id==="madd"){
-  let k=$("mk").value,ti=$("mt").value.trim(),bo=$("mb").value.trim(),url=normUrl($("murl").value);
-  const f=pendingFile;
-  if(!url&&/^(https?:\/\/|www\.)\S+$/i.test(bo)){url=normUrl(bo);bo=""}
-  if(!ti&&f)ti=f.name.replace(/\.[^.]+$/,"")||f.name;
-  if(!ti){$("mmsg").textContent="Informe um título para o material.";return}
-  if(!bo&&!url&&!f){$("mmsg").textContent="Adicione um texto, um link ou um arquivo anexo.";return}
-  if(k==="conteudo"&&url&&!bo&&!f)k="link";
-  if(k==="conteudo"&&f&&!bo&&!url)k="anexo";
-  const id=Date.now();
-  const subj=$("ms").value.trim()||(mSub!=="Todas"?mSub:"Geral");
-  let fileMeta=null;
-  if(f){
-   fileMeta={name:f.name,type:f.type||"application/octet-stream",size:f.size};
-   try{
-    await matDB.put(id,f);
-    blobCache.set(String(id),URL.createObjectURL(f));
-   }catch(err){
-    try{fileMeta.data=await fileToDataURL(f)}catch(e2){$("mmsg").textContent="Não foi possível ler o arquivo selecionado.";return}
-   }
-  }
-  const m={id,k,s:subj,t:ti,b:bo,url:url||"",file:fileMeta};
-  if(k==="exercicio"){m.a=$("ma").value.trim();m.st={ok:0,n:0}}
-  S.mats.push(m);
-  try{save(true)}catch(err){
-   S.mats.pop();
-   matDB.del(id).catch(()=>{});
-   $("mmsg").textContent="Não foi possível salvar no navegador (armazenamento cheio).";
+ if(a==="yes"||a==="no"){
+  const q=prac.q[prac.i];
+  if(!q.st)q.st={ok:0,n:0};
+  q.st.n++;
+  if(a==="yes"){q.st.ok++;prac.ok++}
+  prac.i++;prac.show=false;
+  if(!q.ephemeral)save();
+  drawPrac();return;
+ }
+ if(b.id==="mprac"){
+  const q=S.mats.filter(m=>m.k==="exercicio"&&(mSub==="Todas"||m.s===mSub)).map(x=>{if(!x.st)x.st={ok:0,n:0};return x}).sort((x,y)=>x.st.ok/(x.st.n||1)-y.st.ok/(y.st.n||1));
+  if(!q.length){
+   buildPracticeFromBase();
    return;
   }
-  ["mt","mb","ma","murl"].forEach(i=>$(i).value="");
-  clearPendingFile();
-  if(mSub!=="Todas"&&mSub.toLowerCase()!==subj.toLowerCase())mSub=subj;
-  if(mQ){mQ="";$("mq").value=""}
-  $("mmsg").textContent="Material salvo com sucesso!";
-  mats();
-  $("mlist").scrollIntoView({behavior:"smooth",block:"nearest"});
+  prac={q,i:0,ok:0,show:false};drawPrac();$("pracbox").scrollIntoView({behavior:"smooth",block:"nearest"});return;
+ }
+ if(b.id==="mgenbase"){
+  buildPracticeFromBase();
   return;
  }
- if(b.id==="ggo")gerar()});
+ if(b.id==="ggo")gerar();
+});
 $("mq").addEventListener("input",e=>{mQ=e.target.value.trim().toLowerCase();mats()});
 $("mk").innerHTML=Object.keys(MK).map(k=>`<option value="${k}">${MK[k][0]}</option>`).join("");
 async function gerar(){const s=$("gs").value.trim()||"Geral",tp=$("gt").value.trim(),g=$("gmsg");if(!tp){g.textContent="Informe o tópico.";return}
