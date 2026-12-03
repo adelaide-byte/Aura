@@ -167,6 +167,39 @@ nav{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-f
  .bars{height:clamp(200px,34vh,320px)}
  .day{min-height:320px}
 }
+
+/* Agenda visual: períodos Manhã / Tarde / Noite + preview interativo */
+.week-wrap{display:grid;grid-template-columns:46px repeat(7,1fr);gap:4px;align-items:stretch}
+.w-axis{display:flex;flex-direction:column;justify-content:space-between;padding:28px 2px 6px 0;font-size:10px;line-height:12px;color:var(--mute);text-align:right;user-select:none}
+.w-axis div span{display:block;font-weight:700;color:var(--ink);opacity:.72}
+.day{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 3px 4px;min-height:330px;text-align:center;font-size:12px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.day.today{border-color:var(--g);box-shadow:inset 0 0 0 1px var(--sage)}
+.day-hd{font-weight:700;padding-bottom:4px;margin-bottom:4px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:1px;z-index:2}
+.day-hd small{font-size:10px;font-weight:500;color:var(--mute)}
+.day.today .day-hd{color:var(--g)}
+.day-grid{position:relative;flex:1;min-height:285px;border-radius:10px;background:linear-gradient(180deg,
+ rgba(246,211,101,.18) 0%,
+ rgba(246,211,101,.08) 35.3%,
+ rgba(169,191,160,.14) 35.3%,
+ rgba(169,191,160,.07) 70.6%,
+ rgba(79,111,82,.16) 70.6%,
+ rgba(59,47,42,.20) 100%)}
+.day-grid::before,.day-grid::after{content:"";position:absolute;left:0;right:0;border-top:1px dashed var(--line);pointer-events:none;z-index:1}
+.day-grid::before{top:35.3%}
+.day-grid::after{top:70.6%}
+.blk{border-radius:7px;padding:3px 4px;font-size:10px;line-height:12px;color:#fff;font-weight:600;cursor:pointer;text-align:left;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 3px rgba(0,0,0,.16);transition:transform .12s,box-shadow .12s,outline .12s;z-index:2;border:1px solid rgba(255,255,255,.22)}
+.blk.abs{position:absolute;left:2px;right:2px;margin-top:0}
+.blk:hover,.blk.sel{transform:scale(1.03);z-index:5;box-shadow:0 4px 12px rgba(0,0,0,.25);outline:2px solid var(--ink)}
+.blk .bt{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk .bh{display:block;font-size:9px;opacity:.88;font-weight:400;white-space:nowrap}
+.blk.st{background:color-mix(in srgb,var(--card) 85%,var(--mist))!important;border:1.5px dashed var(--g);color:var(--g);box-shadow:none}
+.period-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:12px;color:var(--mute)}
+.period-pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.period-pill i{width:12px;height:12px;border-radius:4px;display:inline-block}
+.ag-tip{position:fixed;z-index:200;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--g);border-radius:12px;padding:8px 12px;font-size:13px;line-height:18px;box-shadow:0 10px 26px rgba(59,47,42,.28);max-width:260px;display:none}
+.month div{cursor:pointer;transition:background .15s,transform .1s}
+.month div:not(.h):not(:empty):hover{background:var(--line)}
+.month div.msel{outline:2px solid var(--g);font-weight:700;background:var(--mist)}
 </style>
 </head>
 <body>
@@ -471,17 +504,156 @@ document.getElementById("hfixed").addEventListener("click",e=>{const b=e.target.
 document.getElementById("tasks").addEventListener("click",e=>{const b=e.target.closest(".chk");if(!b)return;const t=S.tasks.find(x=>x.id==b.dataset.i);t.done=!t.done;save();renderAll()});
 
 /* Agenda */
+let selAgBlock=null,selMonthDay=ymd(now);
+const periodLabel=hStr=>{const m=mins(hStr);return m<720?"Manhã":m<1080?"Tarde":"Noite"};
+function renderAgDetail(){
+ const box=$("agdetail");if(!box)return;
+ if(!selAgBlock){box.innerHTML="";return}
+ if(selAgBlock.kind==="item"){
+  const it=S.items.find(x=>String(x.id)===String(selAgBlock.id));
+  if(!it){selAgBlock=null;box.innerHTML="";return}
+  box.innerHTML=`<div class="card" style="margin-top:12px;border-color:var(--g)">
+   <div class="row" style="align-items:flex-start">
+    <i class="dot" style="background:${col[TY[it.type][1]]};margin-top:7px"></i>
+    <div style="flex:1;min-width:0">
+     <div class="tt">${esc(it.title)}</div>
+     <div class="cap">${TY[it.type][0]} · ${periodLabel(it.start)} · <b>${it.start}–${it.end}</b> (${fh(dur(it))})</div>
+     <div class="cap">Dias: ${dlab2(it.days)}</div>
+    </div>
+    <button class="btn s" type="button" data-ag-edit="${it.id}" style="height:36px;padding:0 12px;font-size:13px">Editar</button>
+    <button class="del" type="button" data-ag-close="1" aria-label="Fechar" style="min-width:32px;min-height:32px">×</button>
+   </div>
+  </div>`;
+ }else if(selAgBlock.kind==="study"){
+  const P=plan(),day=P.days.find(d=>d.wd===selAgBlock.wd);
+  if(!day||!day.study){selAgBlock=null;box.innerHTML="";return}
+  box.innerHTML=`<div class="card" style="margin-top:12px;border-color:var(--sage)">
+   <div class="row">
+    <div style="flex:1">
+     <div class="tt">Estudo sugerido · ${dn[day.wd]} (${fd(day.ymd)})</div>
+     <div class="cap">Total alocado: <b>${fh(day.study)}</b></div>
+     <div style="margin-top:6px;font-size:14px">${day.blocks.map(b=>`• ${esc(b.t)} (${esc(b.s)}): <b>${fh(b.h)}</b>`).join("<br>")}</div>
+    </div>
+    <button class="del" type="button" data-ag-close="1" aria-label="Fechar" style="min-width:32px;min-height:32px">×</button>
+   </div>
+  </div>`;
+ }else if(selAgBlock.kind==="mday"){
+  const key=selAgBlock.key,dtObj=new Date(key+"T00:00"),wd=(dtObj.getDay()+6)%7;
+  const its=S.items.filter(x=>!x.off&&x.days.includes(wd)).sort((a,b)=>mins(a.start)-mins(b.start));
+  const tks=S.tasks.filter(t=>t.due===key);
+  box.innerHTML=`<div class="card" style="margin-top:12px;border-color:var(--g)">
+   <div class="row" style="margin-bottom:6px">
+    <div class="tt">${dn[wd]}, ${fd(key)}</div>
+    <button class="del" type="button" data-ag-close="1" aria-label="Fechar" style="margin-left:auto;min-width:32px;min-height:32px">×</button>
+   </div>
+   ${its.map(x=>`<div class="tl"><i class="dot" style="background:${col[TY[x.type][1]]}"></i><span class="cap">${periodLabel(x.start)} · ${x.start}–${x.end}</span><span style="flex:1">${esc(x.title)}</span></div>`).join("")}
+   ${tks.map(t=>`<div class="tl"><i class="dot" style="background:var(--urg)"></i><span class="cap">Prazo</span><span style="flex:1">${esc(t.t)} (${esc(t.s)})</span></div>`).join("")}
+   ${(!its.length&&!tks.length)?'<div class="cap">Nenhum compromisso ou prazo neste dia.</div>':""}
+  </div>`;
+ }
+}
 function agenda(v){curV=v;const P=plan(),el=document.getElementById("agendabox"),dv=v==="d"||v==="f";
  document.getElementById("rotbox").style.display=dv?"block":"none";
  document.getElementById("dayonly").style.display=v==="d"?"block":"none";
  el.style.display=dv?"none":"block";document.getElementById("legend").style.display=dv?"none":"flex";
  if(dv){document.getElementById("agendahint").style.display="none";if(v==="f")document.getElementById("fcard").open=true;rotina();return}
- if(v==="w")el.innerHTML=`<div class="week">${dn.map((n,wd)=>{const day=P.days.find(d=>d.wd===wd);return `<div class="day ${day.n===0?"today":""}"><b>${n}</b>${day.its.map(x=>`<div class="blk" style="background:${col[TY[x.type][1]]}">${TY[x.type][2]}</div>`).join("")}${day.study>0?`<div class="blk st">Estudo ${fh(day.study)}</div>`:""}</div>`}).join("")}</div>`;
- else{const y=now.getFullYear(),m=now.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();let g=dn.map(x=>`<div class="h">${x[0]}</div>`).join("");for(let i=0;i<first;i++)g+="<div></div>";
-  for(let k=1;k<=n;k++){const key=ymd(new Date(y,m,k)),w=(first+k-1)%7,cs=[...new Set(S.items.filter(x=>x.days.includes(w)).map(x=>TY[x.type][1]))].filter(c=>c!=="d").slice(0,3).map(c=>col[c]);if(S.tasks.some(t=>!t.done&&t.due===key))cs.push("var(--urg)");
-   g+=`<div class="${key===ymd(now)?"t":""}">${k}<div class="dots">${cs.map(c=>`<i style="background:${c}"></i>`).join("")}</div></div>`}
-  el.innerHTML=`<div class="card"><div class="month">${g}</div></div>`}
- document.getElementById("agendahint").style.display=v==="w"?"block":"none"}
+ if(v==="w"){
+  const S0=360,E0=1380,SPAN=E0-S0; // 06:00 às 23:00 (17h = 1020 min)
+  el.innerHTML=`
+   <div class="period-bar">
+    <span class="period-pill"><i style="background:rgba(246,211,101,.45)"></i>Manhã (06h–12h)</span>
+    <span class="period-pill"><i style="background:rgba(169,191,160,.45)"></i>Tarde (12h–18h)</span>
+    <span class="period-pill"><i style="background:rgba(79,111,82,.38)"></i>Noite (18h–23h)</span>
+   </div>
+   <div class="week-wrap">
+    <div class="w-axis">
+     <div><span>Manhã</span>06:00</div>
+     <div><span>Tarde</span>12:00</div>
+     <div><span>Noite</span>18:00</div>
+     <div>23:00</div>
+    </div>
+    ${dn.map((n,wd)=>{
+     const day=P.days.find(d=>d.wd===wd);
+     const blks=day.its.map(x=>{
+      const s=Math.max(S0,Math.min(E0-20,mins(x.start)));
+      const e=Math.max(s+25,Math.min(E0,mins(x.end)));
+      const top=((s-S0)/SPAN*100).toFixed(1);
+      const hPct=Math.max(7.5,((e-s)/SPAN*100)).toFixed(1);
+      const isSel=selAgBlock&&selAgBlock.kind==="item"&&String(selAgBlock.id)===String(x.id);
+      const tip=`${x.title} • ${TY[x.type][0]} (${periodLabel(x.start)}: ${x.start}–${x.end})`;
+      return `<div class="blk abs ${isSel?"sel":""}" data-ag-item="${x.id}" data-tip="${esc(tip)}" style="top:${top}%;height:${hPct}%;background:${col[TY[x.type][1]]}"><span class="bt">${esc(x.title)}</span><span class="bh">${x.start}</span></div>`;
+     }).join("");
+     const stSel=selAgBlock&&selAgBlock.kind==="study"&&selAgBlock.wd===wd;
+     const stTip=`Estudo sugerido (${dn[wd]}): ${fh(day.study)} — ${day.blocks.map(b=>b.t).join(", ")}`;
+     const stBlk=day.study>0?`<div class="blk st ${stSel?"sel":""}" data-ag-study="${wd}" data-tip="${esc(stTip)}" style="margin-top:4px">Estudo ${fh(day.study)}</div>`:"";
+     return `<div class="day ${day.n===0?"today":""}"><div class="day-hd"><b>${n}</b><small>${day.dt.getDate()}</small></div><div class="day-grid">${blks}</div>${stBlk}</div>`;
+    }).join("")}
+   </div>
+   <div id="agdetail"></div>`;
+  renderAgDetail();
+ }else{
+  const y=now.getFullYear(),m=now.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();
+  let g=dn.map(x=>`<div class="h">${x[0]}</div>`).join("");
+  for(let i=0;i<first;i++)g+="<div></div>";
+  for(let k=1;k<=n;k++){
+   const key=ymd(new Date(y,m,k)),w=(first+k-1)%7;
+   const dayIts=S.items.filter(x=>!x.off&&x.days.includes(w));
+   const cs=[...new Set(dayIts.map(x=>TY[x.type][1]))].filter(c=>c!=="d").slice(0,3).map(c=>col[c]);
+   const dayTks=S.tasks.filter(t=>!t.done&&t.due===key);
+   if(dayTks.length)cs.push("var(--urg)");
+   const isSel=selAgBlock&&selAgBlock.kind==="mday"&&selAgBlock.key===key;
+   const tipParts=[...dayIts.map(x=>`${x.title} (${x.start}–${x.end})`),...dayTks.map(t=>`Prazo: ${t.t}`)];
+   const tipAttr=tipParts.length?` data-tip="${esc(fd(key)+": "+tipParts.join(" • "))}"`:"";
+   g+=`<div class="${key===ymd(now)?"t":""} ${isSel?"msel":""}" data-ag-mday="${key}"${tipAttr}>${k}<div class="dots">${cs.map(c=>`<i style="background:${c}"></i>`).join("")}</div></div>`;
+  }
+  el.innerHTML=`<div class="card"><div class="month">${g}</div></div><div id="agdetail"></div>`;
+  renderAgDetail();
+ }
+ document.getElementById("agendahint").style.display=v==="w"?"block":"none";
+ document.getElementById("agendahint").textContent="Passe o mouse ou toque em qualquer bloco para ver detalhes e horários.";
+}
+
+/* Hover tooltip & Click selection na Agenda */
+const agTip=$("agtip");
+document.addEventListener("pointermove",e=>{
+ const el=e.target.closest("[data-tip]");
+ if(!el||!agTip){if(agTip)agTip.style.display="none";return}
+ agTip.textContent=el.dataset.tip;
+ agTip.style.display="block";
+ const x=Math.min(window.innerWidth-agTip.offsetWidth-12,e.clientX+12);
+ const y=Math.max(12,e.clientY-agTip.offsetHeight-12);
+ agTip.style.left=Math.max(12,x)+"px";
+ agTip.style.top=y+"px";
+});
+document.addEventListener("pointerleave",()=>{if(agTip)agTip.style.display="none"},true);
+
+$("agendabox").addEventListener("click",e=>{
+ const itEl=e.target.closest("[data-ag-item]");
+ if(itEl){
+  selAgBlock=(selAgBlock&&selAgBlock.kind==="item"&&String(selAgBlock.id)===itEl.dataset.agItem)?null:{kind:"item",id:itEl.dataset.agItem};
+  agenda(curV);return;
+ }
+ const stEl=e.target.closest("[data-ag-study]");
+ if(stEl){
+  const wd=+stEl.dataset.agStudy;
+  selAgBlock=(selAgBlock&&selAgBlock.kind==="study"&&selAgBlock.wd===wd)?null:{kind:"study",wd};
+  agenda(curV);return;
+ }
+ const mdEl=e.target.closest("[data-ag-mday]");
+ if(mdEl){
+  selAgBlock={kind:"mday",key:mdEl.dataset.agMday};
+  agenda(curV);return;
+ }
+ const edBtn=e.target.closest("[data-ag-edit]");
+ if(edBtn){
+  document.querySelector('#seg button[data-v="f"]').click();
+  startEditItem(edBtn.dataset.agEdit);
+  return;
+ }
+ if(e.target.closest("[data-ag-close]")){
+  selAgBlock=null;agenda(curV);return;
+ }
+});
 document.getElementById("seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll("#seg button").forEach(x=>x.classList.toggle("on",x===b));agenda(b.dataset.v)});
 
 /* Carga */
@@ -892,15 +1064,32 @@ $("lenter").onclick=()=>{const v=$("lname").value.trim();if(v)enter(v,"")};
 $("logout").onclick=()=>{gTok="";S.name="";S.email="";save();$("peditbox").style.display="none";$("lmanual").style.display="none";$("lname").value="";$("login").style.display="flex";applyUser()};
 document.querySelector(".fab").onclick=()=>{resetItemForm();document.querySelector('#seg button[data-v="f"]').click();const d=document.getElementById("fcard");d.open=true;d.scrollIntoView({block:"center"})};
 /* Google: login e Classroom */
-let gTok="",gExp=0,gOk=true,gForce=false;
-function gtoken(cb,fail){
+let gTok="",gExp=0,gOk=true,gForce=true;
+function hasClassroomScope(r){
+ const sc=String((r&&r.scope)||"");
+ if(sc.includes("classroom.courses"))return true;
+ try{return google.accounts.oauth2.hasGrantedAllScopes(r,"https://www.googleapis.com/auth/classroom.courses.readonly")}catch(e){return false}
+}
+function gtoken(cb,fail,opts={}){
  if(!GOOGLE_OK){fail("Cole o ID do cliente no início do script (GOOGLE_CLIENT_ID).");return}
  if(!window.google||!google.accounts){fail("O login do Google não carregou. Verifique a conexão e recarregue a página.");return}
- if(gTok&&Date.now()<gExp-60000){cb(gTok);return}
- const tc=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:GSCOPE,
-  callback:r=>{if(r.error||!r.access_token){fail("O Google não autorizou o acesso ("+(r.error||"sem token")+").");return}gTok=r.access_token;gExp=Date.now()+(+r.expires_in||3600)*1000;gOk=google.accounts.oauth2.hasGrantedAllScopes(r,"https://www.googleapis.com/auth/classroom.courses.readonly","https://www.googleapis.com/auth/classroom.coursework.me.readonly");gForce=!gOk;cb(gTok)},
-  error_callback:e=>fail(e&&e.type==="popup_closed"?"A janela do Google foi fechada.":"Não foi possível abrir o login do Google. Permita pop-ups neste site.")});
- tc.requestAccessToken(gForce?{prompt:"consent"}:{});}
+ if(gTok&&Date.now()<gExp-60000&&(!opts.classroom||gOk)){cb(gTok);return}
+ const tc=google.accounts.oauth2.initTokenClient({
+  client_id:GOOGLE_CLIENT_ID,
+  scope:GSCOPE,
+  include_granted_scopes:true,
+  callback:r=>{
+   if(r.error||!r.access_token){fail("O Google não autorizou o acesso ("+(r.error||"sem token")+").");return}
+   gTok=r.access_token;
+   gExp=Date.now()+(+r.expires_in||3600)*1000;
+   gOk=hasClassroomScope(r);
+   gForce=!gOk;
+   cb(gTok);
+  },
+  error_callback:e=>fail(e&&e.type==="popup_closed"?"A janela do Google foi fechada.":"Não foi possível abrir o login do Google. Permita pop-ups neste site.")
+ });
+ tc.requestAccessToken((opts.forceConsent||gForce)?{prompt:"consent"}:{});
+}
 async function gget(url,tok){const r=await fetch(url,{headers:{Authorization:"Bearer "+tok}});if(!r.ok){const j=await r.json().catch(()=>({})),er=j.error||{},e=new Error("http "+r.status);e.status=r.status;e.apiMsg=er.message||"";e.reason=((er.details||[]).map(d=>d.reason).filter(Boolean)[0])||er.status||"";throw e}return r.json()}
 async function gclass(tok){
   const out=[],B="https://classroom.googleapis.com/v1/courses";
@@ -959,7 +1148,7 @@ async function gclass(tok){
 }
 function gimport(){const m=$("cls");
  gtoken(async tok=>{
-  if(!gOk){gTok="";m.innerHTML='As permissões do Classroom não foram marcadas. Clique em Importar de novo e marque todas as caixas, ou <a href="#" id="goTurmasErr">cadastre suas turmas manualmente</a>.';return}
+  if(!gOk){gTok="";gForce=true;m.innerHTML='O Google ainda não liberou o acesso às turmas do Classroom (no pop-up do Google, marque a caixa <b>"Ver suas turmas do Google Classroom"</b>). Clique em <b>Importar do Classroom</b> novamente ou <a href="#" id="goTurmasErr">cadastre suas turmas manualmente</a>.';return}
   m.textContent="Buscando turmas e atividades do Classroom...";
   try{
    const res=await gclass(tok);
@@ -971,7 +1160,7 @@ function gimport(){const m=$("cls");
   }
   catch(e){const r=String(e.reason||""),d=[e.reason,e.apiMsg].filter(Boolean).join(": ").slice(0,200);
    const baseErr=e.status===403?(/SERVICE_DISABLED/.test(r)?"A Classroom API está desativada no projeto deste ID do cliente. Ative-a no Google Cloud.":/SCOPE/.test(r)?"Faltam permissões do Classroom. Remova o acesso do Aura em myaccount.google.com/permissions e entre de novo marcando todas as caixas.":"O Google negou o acesso ao Classroom"+(d?" ("+d+")":"")+"."):e.status===401?"A sessão do Google expirou. Tente de novo.":"Não foi possível importar agora"+(e.status?" (erro "+e.status+")":"")+".";
-   m.innerHTML=`${esc(baseErr)} Nenhum dado foi preenchido automaticamente; <a href="#" id="goTurmasErr">gerencie suas turmas e notas manualmente</a>.`}},msg=>{m.innerHTML=`${esc(msg)} <a href="#" id="goTurmasErr">Cadastrar turmas manualmente</a>.`})}
+   m.innerHTML=`${esc(baseErr)} Nenhum dado foi preenchido automaticamente; <a href="#" id="goTurmasErr">gerencie suas turmas e notas manualmente</a>.`}},msg=>{m.innerHTML=`${esc(msg)} <a href="#" id="goTurmasErr">Cadastrar turmas manualmente</a>.`},{classroom:true,forceConsent:!gOk})}
 document.addEventListener("click",e=>{if(e.target&&e.target.id==="goTurmasErr"){e.preventDefault();document.querySelector('nav button[data-k="turmas"]').click()}});
 $("gimp").onclick=gimport;
 $("lgoogle").onclick=()=>gtoken(async tok=>{try{const u=await gget("https://www.googleapis.com/oauth2/v3/userinfo",tok);enter(u.name||u.email||"Estudante",u.email||"");gimport()}catch(e){$("lmsg").textContent="Não foi possível ler os dados da conta."}},msg=>{$("lmsg").textContent=msg});
@@ -1008,5 +1197,6 @@ paint();
 /* Perfil */
 document.querySelector(".sw").onclick=e=>e.currentTarget.classList.toggle("on");
 </script>
+<div class="ag-tip" id="agtip" role="tooltip"></div>
 </body>
 </html>
