@@ -433,7 +433,8 @@ nav{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-f
       <div class="dropzone" id="mdrop">
         <input type="file" id="mfile" hidden>
         <div style="font-weight:700;font-size:14px;color:var(--g)">+ Anexar arquivo (PDF, imagem, slide, doc)</div>
-        <div class="cap" id="mfileinfo">Nenhum arquivo selecionado (até 3 MB)</div>
+        <div class="cap" id="mfileinfo">Toque ou arraste um arquivo aqui (até 25 MB)</div>
+        <button type="button" class="pl" id="mfileclear" style="display:none;margin:8px auto 0;cursor:pointer;color:var(--urg)">Remover anexo</button>
       </div>
       <textarea class="in" id="mb" rows="3" placeholder="Anotações, conteúdo ou enunciado (opcional se houver link ou anexo)"></textarea>
       <textarea class="in" id="ma" rows="2" placeholder="Resposta / gabarito (para exercícios)"></textarea>
@@ -496,7 +497,22 @@ function ensureCourse(nm,extra={}){
  }
  return c;
 }
-const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const save=(strict=false)=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){if(strict)throw e}};
+/* IndexedDB para arquivos anexados sem limite apertado do localStorage */
+const matDB=(()=>{let p=null;
+ const open=()=>p||(p=new Promise((res,rej)=>{
+  if(!window.indexedDB)return rej(new Error("no-idb"));
+  const req=indexedDB.open("aura-files-v1",1);
+  req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains("files"))db.createObjectStore("files")};
+  req.onsuccess=()=>res(req.result);
+  req.onerror=()=>rej(req.error);
+ }));
+ return{
+  async put(id,blobOrFile){const db=await open();return new Promise((res,rej)=>{const tx=db.transaction("files","readwrite");tx.objectStore("files").put(blobOrFile,String(id));tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})},
+  async get(id){const db=await open();return new Promise((res,rej)=>{const tx=db.transaction("files","readonly");const r=tx.objectStore("files").get(String(id));r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error)})},
+  async del(id){const db=await open();return new Promise((res,rej)=>{const tx=db.transaction("files","readwrite");tx.objectStore("files").delete(String(id));tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
+ };
+})();
 
 /* Planejamento: compromissos primeiro, estudo no tempo livre */
 function plan(){
@@ -920,7 +936,7 @@ function renderTurmas(){
      <button class="pl" type="button" data-csched="${esc(name)}" title="Adicionar horário na Agenda" style="cursor:pointer;color:var(--g)">+ Horário</button>
      <button class="del" data-cedit="${course.id}" aria-label="Editar turma" title="Editar turma" style="min-width:34px;min-height:34px"><svg class="i" style="width:18px;height:18px;pointer-events:none"><use href="#edit"/></svg></button>
      <button class="del" data-cdel="${course.id}" aria-label="Remover turma" title="Remover turma" style="min-width:34px;min-height:34px">×</button>
-    `:`<button class="pl" type="button" data-cpromote="${esc(name)}" style="cursor:pointer;color:var(--g)">+ Matricular</button>`}
+    `:`<button class="pl" type="button" data-cpromote="${esc(name)}" style="cursor:pointer;color:var(--g)">+ Matricular</button><button class="del" data-gdel="${esc(name)}" aria-label="Excluir disciplina" title="Excluir disciplina" style="min-width:34px;min-height:34px">×</button>`}
    </div>
 
    <div style="margin:12px 0;padding:10px 12px;background:var(--bg);border-radius:12px;border:1px solid var(--line)">
@@ -983,8 +999,23 @@ $("s-turmas").addEventListener("click",e=>{
  const ce=t.closest("[data-cedit]");if(ce){startEditCourse(ce.dataset.cedit);return}
  const cd=t.closest("[data-cdel]");if(cd){
   const c=S.courses.find(x=>String(x.id)===String(cd.dataset.cdel));
-  if(c&&editCourseId===c.id)resetCourseForm();
-  S.courses=S.courses.filter(x=>String(x.id)!==String(cd.dataset.cdel));
+  if(c){
+   if(editCourseId===c.id)resetCourseForm();
+   const nmLow=c.name.trim().toLowerCase();
+   S.courses=S.courses.filter(x=>String(x.id)!==String(cd.dataset.cdel));
+   S.tasks=S.tasks.filter(tk=>(tk.s||"").trim().toLowerCase()!==nmLow);
+   S.items=S.items.filter(it=>(it.title||"").trim().toLowerCase()!==nmLow);
+   S.mats.forEach(mt=>{if((mt.s||"").trim().toLowerCase()===nmLow)mt.s="Geral"});
+   if(mSub.toLowerCase()===nmLow)mSub="Todas";
+  }
+  save();renderAll();return;
+ }
+ const gd=t.closest("[data-gdel]");if(gd){
+  const nmLow=gd.dataset.gdel.trim().toLowerCase();
+  S.tasks=S.tasks.filter(tk=>(tk.s||"").trim().toLowerCase()!==nmLow);
+  S.items=S.items.filter(it=>(it.title||"").trim().toLowerCase()!==nmLow);
+  S.mats.forEach(mt=>{if((mt.s||"").trim().toLowerCase()===nmLow)mt.s="Geral"});
+  if(mSub.toLowerCase()===nmLow)mSub="Todas";
   save();renderAll();return;
  }
  const cp=t.closest("[data-cpromote]");if(cp){ensureCourse(cp.dataset.cpromote);save();renderAll();return}
@@ -1029,10 +1060,22 @@ $("s-turmas").addEventListener("change",e=>{
 const MK={conteudo:["Conteúdo","var(--c-fac)"],exercicio:["Exercício","var(--terra)"],resumo:["Resumo","var(--c-tra)"],link:["Link","var(--sage)"],anexo:["Anexo","var(--g)"]};
 if(!S.mats)S.mats=[];
 let mSub="Todas",mQ="",prac=null,pendingFile=null;
+const blobCache=new Map();
 const normUrl=u=>{const s=String(u||"").trim();if(!s)return"";return /^https?:\/\//i.test(s)?s:"https://"+s};
 const fmtBytes=n=>!n?"":n<1024?n+" B":n<1048576?Math.round(n/1024)+" KB":(n/1048576).toFixed(1)+" MB";
 const fileExt=nm=>{const p=String(nm||"").split(".");return p.length>1?p.pop().toUpperCase().slice(0,5):"ARQ"};
 function allSubjects(){return [...new Set([...(S.courses||[]).map(courseName),...S.tasks.map(t=>t.s),...S.mats.map(m=>m.s)].filter(s=>s&&s!=="Sem disciplina"&&s!=="Classroom"))]}
+function hydrateMatFiles(){
+ S.mats.forEach(m=>{
+  if(!m.file||m.file.data||blobCache.has(String(m.id)))return;
+  matDB.get(m.id).then(rec=>{
+   if(!rec)return;
+   const url=URL.createObjectURL(rec);
+   blobCache.set(String(m.id),url);
+   mats();
+  }).catch(()=>{});
+ });
+}
 function mats(){const subList=allSubjects(),subs=["Todas",...subList];if(!subs.includes(mSub))mSub="Todas";
  $("mchips").innerHTML=subs.map(s=>`<button class="${s===mSub?"on":""}" data-s="${esc(s)}">${esc(s)}</button>`).join("");
  const dlEl=$("msubjlist");if(dlEl)dlEl.innerHTML=subList.map(s=>`<option value="${esc(s)}">`).join("");
@@ -1044,36 +1087,54 @@ function mats(){const subList=allSubjects(),subs=["Todas",...subList];if(!subs.i
   const cleanUrl=normUrl(rawUrl);
   const bodyTxt=(m.b&&cleanUrl&&normUrl(m.b.trim())===cleanUrl)?"":(m.b||"");
   const linkCard=cleanUrl?`<a class="mat-att" href="${esc(cleanUrl)}" target="_blank" rel="noopener noreferrer"><span class="mat-att-ic">LINK</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:500">${esc(cleanUrl)}</span><span class="cap">Abrir ↗</span></a>`:"";
-  const isImg=m.file&&/^image\//i.test(m.file.type||"");
+  const fHref=m.file?(m.file.data||blobCache.get(String(m.id))||""):"";
+  const isImg=m.file&&fHref&&/^image\//i.test(m.file.type||"");
   const fileCard=m.file?`
-   ${isImg?`<img src="${m.file.data}" alt="${esc(m.file.name)}" style="width:100%;max-height:190px;object-fit:cover;border-radius:12px;margin-top:10px;border:1px solid var(--line)">`:""}
-   <a class="mat-att" href="${m.file.data}" download="${esc(m.file.name)}">
+   ${isImg?`<img src="${fHref}" alt="${esc(m.file.name)}" style="width:100%;max-height:190px;object-fit:cover;border-radius:12px;margin-top:10px;border:1px solid var(--line)">`:""}
+   <a class="mat-att" ${fHref?`href="${fHref}" download="${esc(m.file.name)}"`:`href="#" data-fmiss="${m.id}"`}>
     <span class="mat-att-ic">${esc(fileExt(m.file.name))}</span>
-    <span style="flex:1;min-width:0"><span style="display:block;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.file.name)}</span><span class="cap">${fmtBytes(m.file.size)} · toque para baixar</span></span>
+    <span style="flex:1;min-width:0"><span style="display:block;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.file.name)}</span><span class="cap">${fmtBytes(m.file.size)} · ${fHref?"toque para baixar":"carregando arquivo..."}</span></span>
     <span class="cap" style="color:var(--g);font-weight:700">Baixar ↓</span>
    </a>`:"";
   return `<div class="card"><div class="row"><span class="pl"><i class="dot" style="background:${K[1]}"></i>${K[0]}</span><span class="cap">${esc(m.s)}</span><button class="del" data-mdel="${m.id}" aria-label="Remover" style="margin-left:auto">×</button></div><div class="tt" style="margin:6px 0 4px">${esc(m.t)}</div>${bodyTxt?`<div class="pre">${esc(bodyTxt)}</div>`:""}${linkCard}${fileCard}${m.k==="exercicio"?`<details><summary class="cap" style="margin-top:8px">Ver resposta · acertos ${(m.st&&m.st.ok)||0}/${(m.st&&m.st.n)||0}</summary><div class="pre ans">${esc(m.a||"Sem gabarito cadastrado.")}</div></details>`:""}</div>`}).join("")||'<div class="cap">Nenhum material aqui ainda. Adicione conteúdos, links ou anexos abaixo.</div>';
+ hydrateMatFiles();
  drawPrac()}
 function drawPrac(){const el=$("pracbox");if(!prac){el.innerHTML="";return}
  if(prac.i>=prac.q.length){el.innerHTML=`<div class="card" style="text-align:center"><div class="big">${prac.ok}/${prac.q.length}</div><div class="cap" style="margin-bottom:12px">Simulado concluído</div><button class="btn" data-m="end">Fechar</button></div>`;return}
  const q=prac.q[prac.i];
  el.innerHTML=`<div class="card" style="border-color:var(--sage)"><div class="cap">Questão ${prac.i+1} de ${prac.q.length} · ${esc(q.s)}</div><div class="tt" style="margin:4px 0">${esc(q.t)}</div><div class="pre">${esc(q.b)}</div>${prac.show?`<div class="pre ans"><b>Resposta</b><br>${esc(q.a||"Sem gabarito cadastrado.")}</div><div class="two" style="margin-top:12px"><button class="btn s" data-m="no">Errei</button><button class="btn" data-m="yes">Acertei</button></div>`:`<textarea class="in" rows="3" placeholder="Rascunhe sua resposta" style="margin:12px 0 8px"></textarea><button class="btn" data-m="show" style="width:100%">Ver resposta</button>`}<button class="btn s" data-m="end" style="width:100%;margin-top:8px;height:40px">Encerrar</button></div>`}
-$("mdrop").onclick=()=>$("mfile").click();
-$("mfile").addEventListener("change",e=>{
- const f=e.target.files[0];if(!f)return;
- if(f.size>3.2*1024*1024){$("mmsg").textContent="Arquivo muito grande (limite de 3 MB). Para arquivos maiores, cole o link do Drive acima.";e.target.value="";return}
- const rd=new FileReader();
- rd.onload=()=>{
-  pendingFile={name:f.name,type:f.type,size:f.size,data:rd.result};
-  $("mfileinfo").textContent=`Anexado: ${f.name} (${fmtBytes(f.size)})`;
-  if(!$("mt").value.trim())$("mt").value=f.name.replace(/\.[^.]+$/,"");
-  if($("mk").value==="conteudo")$("mk").value="anexo";
- };
- rd.readAsDataURL(f);
-});
-$("s-materiais").addEventListener("click",e=>{const t=e.target,b=t.closest("button");if(!b)return;
+function setPendingFile(f){
+ if(!f)return;
+ if(f.size>25*1024*1024){$("mmsg").textContent="Arquivo acima de 25 MB. Para arquivos muito pesados, cole o link do Drive acima.";return}
+ pendingFile=f;
+ $("mfileinfo").textContent=`Pronto para salvar: ${f.name} (${fmtBytes(f.size)})`;
+ $("mfileclear").style.display="inline-flex";
+ $("mmsg").textContent="";
+ if(!$("mt").value.trim())$("mt").value=f.name.replace(/\.[^.]+$/,"");
+ if($("mk").value==="conteudo")$("mk").value="anexo";
+}
+function clearPendingFile(){
+ pendingFile=null;
+ $("mfile").value="";
+ $("mfileinfo").textContent="Toque ou arraste um arquivo aqui (até 25 MB)";
+ $("mfileclear").style.display="none";
+}
+$("mdrop").addEventListener("click",e=>{if(e.target.id==="mfileclear")return;$("mfile").click()});
+$("mdrop").addEventListener("dragover",e=>{e.preventDefault();$("mdrop").style.borderColor="var(--g)"});
+$("mdrop").addEventListener("dragleave",()=>{$("mdrop").style.borderColor=""});
+$("mdrop").addEventListener("drop",e=>{e.preventDefault();$("mdrop").style.borderColor="";if(e.dataTransfer.files&&e.dataTransfer.files[0])setPendingFile(e.dataTransfer.files[0])});
+$("mfileclear").addEventListener("click",e=>{e.stopPropagation();clearPendingFile()});
+$("mfile").addEventListener("change",e=>{const f=e.target.files[0];if(f)setPendingFile(f)});
+const fileToDataURL=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(f)});
+$("s-materiais").addEventListener("click",async e=>{const t=e.target,b=t.closest("button");if(!b)return;
  if(b.dataset.s){mSub=b.dataset.s;mats();return}
- if(b.dataset.mdel){S.mats=S.mats.filter(m=>m.id!=b.dataset.mdel);save();mats();return}
+ if(b.dataset.mdel){
+  const mid=b.dataset.mdel;
+  S.mats=S.mats.filter(m=>String(m.id)!==String(mid));
+  if(blobCache.has(String(mid))){URL.revokeObjectURL(blobCache.get(String(mid)));blobCache.delete(String(mid))}
+  matDB.del(mid).catch(()=>{});
+  save();mats();return;
+ }
  const a=b.dataset.m;
  if(a==="end"){prac=null;drawPrac();return}
  if(a==="show"){prac.show=true;drawPrac();return}
@@ -1083,18 +1144,43 @@ $("s-materiais").addEventListener("click",e=>{const t=e.target,b=t.closest("butt
   prac={q,i:0,ok:0,show:false};drawPrac();$("pracbox").scrollIntoView({block:"nearest"});return}
  if(b.id==="madd"){
   let k=$("mk").value,ti=$("mt").value.trim(),bo=$("mb").value.trim(),url=normUrl($("murl").value);
+  const f=pendingFile;
   if(!url&&/^(https?:\/\/|www\.)\S+$/i.test(bo)){url=normUrl(bo);bo=""}
-  if(!ti&&pendingFile)ti=pendingFile.name;
+  if(!ti&&f)ti=f.name.replace(/\.[^.]+$/,"")||f.name;
   if(!ti){$("mmsg").textContent="Informe um título para o material.";return}
-  if(!bo&&!url&&!pendingFile){$("mmsg").textContent="Adicione um texto, um link ou um arquivo anexo.";return}
-  if(k==="conteudo"&&url&&!bo&&!pendingFile)k="link";
-  const m={id:Date.now(),k,s:$("ms").value.trim()||"Geral",t:ti,b:bo,url:url||"",file:pendingFile||null};
+  if(!bo&&!url&&!f){$("mmsg").textContent="Adicione um texto, um link ou um arquivo anexo.";return}
+  if(k==="conteudo"&&url&&!bo&&!f)k="link";
+  if(k==="conteudo"&&f&&!bo&&!url)k="anexo";
+  const id=Date.now();
+  const subj=$("ms").value.trim()||(mSub!=="Todas"?mSub:"Geral");
+  let fileMeta=null;
+  if(f){
+   fileMeta={name:f.name,type:f.type||"application/octet-stream",size:f.size};
+   try{
+    await matDB.put(id,f);
+    blobCache.set(String(id),URL.createObjectURL(f));
+   }catch(err){
+    try{fileMeta.data=await fileToDataURL(f)}catch(e2){$("mmsg").textContent="Não foi possível ler o arquivo selecionado.";return}
+   }
+  }
+  const m={id,k,s:subj,t:ti,b:bo,url:url||"",file:fileMeta};
   if(k==="exercicio"){m.a=$("ma").value.trim();m.st={ok:0,n:0}}
   S.mats.push(m);
-  try{save()}catch(err){S.mats.pop();$("mmsg").textContent="Espaço do navegador cheio para salvar este anexo. Use um link externo.";return}
+  try{save(true)}catch(err){
+   S.mats.pop();
+   matDB.del(id).catch(()=>{});
+   $("mmsg").textContent="Não foi possível salvar no navegador (armazenamento cheio).";
+   return;
+  }
   ["mt","mb","ma","murl"].forEach(i=>$(i).value="");
-  pendingFile=null;$("mfile").value="";$("mfileinfo").textContent="Nenhum arquivo selecionado (até 3 MB)";
-  $("mmsg").textContent="Material salvo.";mats();return}
+  clearPendingFile();
+  if(mSub!=="Todas"&&mSub.toLowerCase()!==subj.toLowerCase())mSub=subj;
+  if(mQ){mQ="";$("mq").value=""}
+  $("mmsg").textContent="Material salvo com sucesso!";
+  mats();
+  $("mlist").scrollIntoView({behavior:"smooth",block:"nearest"});
+  return;
+ }
  if(b.id==="ggo")gerar()});
 $("mq").addEventListener("input",e=>{mQ=e.target.value.trim().toLowerCase();mats()});
 $("mk").innerHTML=Object.keys(MK).map(k=>`<option value="${k}">${MK[k][0]}</option>`).join("");
