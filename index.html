@@ -517,18 +517,15 @@ document.getElementById("rotbox").addEventListener("click",e=>{const t=e.target,
 document.getElementById("flim").addEventListener("change",e=>{S.limit=Math.min(16,Math.max(4,+e.target.value||10));save();renderAll()});
 
 /* Importação (Google Agenda .ics ou planilha .csv) */
-function parseICS(txt){const L=txt.replace(/?
-[ 	]/g,"").split(/?
-/);let cal="",ev=null;const out=[];
+function parseICS(txt){const L=txt.replace(/\r?\n[ \t]/g,"").split(/\r?\n/);let cal="",ev=null;const out=[];
  for(const l of L){if(l.startsWith("X-WR-CALNAME"))cal=l.split(":").slice(1).join(":");
   else if(l==="BEGIN:VEVENT")ev={};
   else if(l==="END:VEVENT"){if(ev&&ev.t&&ev.due)out.push({t:ev.t,s:cal||"Classroom",due:ev.due});ev=null}
   else if(ev){const i=l.indexOf(":"),k=l.slice(0,i).split(";")[0],v=l.slice(i+1);
-   if(k==="SUMMARY")ev.t=v.replace(/\,/g,",").replace(/\n/g," ");
+   if(k==="SUMMARY")ev.t=v.replace(/\\,/g,",").replace(/\\n/g," ");
    if(k==="DTSTART"){const m=v.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?/);if(m)ev.due=ymd(m[7]?new Date(Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5],+m[6])):new Date(+m[1],m[2]-1,+m[3]))}}}
  return out}
-function parseCSV(txt){const rows=txt.split(/?
-/).filter(Boolean).map(r=>r.split(/[;,]/).map(c=>c.trim().replace(/^"|"$/g,"")));
+function parseCSV(txt){const rows=txt.split(/\r?\n/).filter(Boolean).map(r=>r.split(/[;,]/).map(c=>c.trim().replace(/^"|"$/g,"")));
  if(rows.length&&/t[ií]tulo|atividade|title/i.test(rows[0][0]))rows.shift();
  return rows.map(r=>{let dt=r[2]||"";const m=dt.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)dt=m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");return{t:r[0],s:r[1]||"Classroom",due:dt,e:+r[3]||0,w:+r[4]||0}}).filter(x=>x.t&&/^\d{4}-\d{2}-\d{2}$/.test(x.due))}
 function importar(list){let a=0,sk=0;const today=ymd(addD(0));
