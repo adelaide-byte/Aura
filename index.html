@@ -548,18 +548,41 @@ const gname=n=>(n||"").trim().split(/\s+/)[0];
 const greetUser=()=>{document.getElementById("greet").textContent=(h<12?"Bom dia":h<18?"Boa tarde":"Boa noite")+", "+(gname(S.name)||"estudante")};
 const ds=now.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
 document.getElementById("date").textContent=ds.charAt(0).toUpperCase()+ds.slice(1);
-function hoje(){const P=plan(),open=S.tasks.filter(t=>!t.done).sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:b.w-a.w);
+function hoje(){const P=plan(),open=S.tasks.filter(t=>!t.done).sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:b.w-a.w),doneCount=S.tasks.filter(t=>t.done).length;
  const nx=open.find(t=>t.k==="prova")||open[0],c=document.getElementById("count");
  if(nx){const n=Math.max(0,dl(nx));c.className="card count"+(n<2?" u":"");c.innerHTML=`<div class="big">${n===0?"Hoje":n+(n>1?" dias":" dia")}</div><div><div class="tt">${esc(nx.s)}</div><div class="cap">${esc(nx.t)} · vale ${nx.w}%</div></div>`}
  else{c.className="card count";c.innerHTML='<div class="tt">Nada pendente. Aproveite o descanso.</div>'}
  wcard(document.getElementById("hwarn"),P.days[0]);
- document.getElementById("today-title").textContent=open.length?`Você tem ${open.length} ${open.length>1?"pendências":"pendência"}, por prioridade`:"Dia livre. Aproveite o descanso.";
+ const ttlEl=document.getElementById("today-title");
+ const baseTitle=open.length?`Você tem ${open.length} ${open.length>1?"pendências":"pendência"}, por prioridade`:"Dia livre. Aproveite o descanso.";
+ ttlEl.innerHTML=`<div class="row" style="gap:8px"><span>${baseTitle}</span>${doneCount?`<button type="button" class="pl" id="hclear-done" style="margin-left:auto;cursor:pointer;color:var(--urg);border-color:var(--urgbg);font-size:12px">Excluir concluídas (${doneCount})</button>`:""}</div>`;
  const Lb={u:["t-u","urgente","Urgente"],a:["t-a","atencao","Atenção"],o:["t-o","tranquilo","Tranquilo"]};
- document.getElementById("tasks").innerHTML=S.tasks.slice().sort((a,b)=>(a.done-b.done)||(a.due<b.due?-1:a.due>b.due?1:b.w-a.w)).map(t=>{const l=Lb[lv(t)];const notaTxt=t.grade!=null?`nota ${t.grade}/${t.w}`:`vale ${t.w}%`;return `<div class="card task ${t.done?"done":""}" style="--acc:${t.done?"var(--line)":({u:"var(--urg)",a:"var(--attc)",o:"var(--okc)"})[lv(t)]}"><button class="chk" data-i="${t.id}" aria-label="Concluir">${ico("check")}</button><div><div class="tt">${esc(t.t)}</div><div class="cap">${esc(t.s)} · ${fh(t.e/60)}</div></div><div class="right"><span class="tag ${l[0]}">${ico(l[1])}${l[2]}</span><span class="cap">${notaTxt} · ${dlab(t)}</span></div></div>`}).join("");
+ document.getElementById("tasks").innerHTML=S.tasks.slice().sort((a,b)=>(a.done-b.done)||(a.due<b.due?-1:a.due>b.due?1:b.w-a.w)).map(t=>{
+  const l=Lb[lv(t)];
+  const notaTxt=t.grade!=null?`nota ${t.grade}/${t.w}`:`vale ${t.w}%`;
+  const tagHtml=t.done?`<span class="tag t-o">${ico("check")}Concluída</span>`:`<span class="tag ${l[0]}">${ico(l[1])}${l[2]}</span>`;
+  const delBtn=t.done?`<button type="button" class="del" data-htdel="${t.id}" aria-label="Excluir tarefa concluída" title="Excluir tarefa concluída" style="min-width:34px;min-height:34px;margin-left:2px">×</button>`:"";
+  return `<div class="card task ${t.done?"done":""}" style="--acc:${t.done?"var(--sage)":({u:"var(--urg)",a:"var(--attc)",o:"var(--okc)"})[lv(t)]}"><button class="chk" data-i="${t.id}" aria-label="Concluir">${ico("check")}</button><div style="flex:1;min-width:0"><div class="tt">${esc(t.t)}</div><div class="cap">${esc(t.s)} · ${fh(t.e/60)}</div></div><div class="right">${tagHtml}<span class="cap">${notaTxt} · ${t.done?"concluída":dlab(t)}</span></div>${delBtn}</div>`;
+ }).join("");
  document.getElementById("hfixed").innerHTML=P.days[0].its.map(x=>`<button type="button" class="pl" data-hedit="${x.id}" style="cursor:pointer;color:var(--ink)"><i class="dot" style="background:${col[TY[x.type][1]]}"></i>${esc(x.title)} ${x.start}–${x.end}</button>`).join("")||'<span class="cap">Nada fixo hoje.</span>'}
 document.getElementById("hmanage").onclick=()=>{document.querySelector('nav button[data-k="agenda"]').click();document.querySelector('#seg button[data-v="f"]').click()};
 document.getElementById("hfixed").addEventListener("click",e=>{const b=e.target.closest("[data-hedit]");if(!b)return;document.querySelector('nav button[data-k="agenda"]').click();document.querySelector('#seg button[data-v="f"]').click();startEditItem(b.dataset.hedit)});
-document.getElementById("tasks").addEventListener("click",e=>{const b=e.target.closest(".chk");if(!b)return;const t=S.tasks.find(x=>x.id==b.dataset.i);t.done=!t.done;save();renderAll()});
+document.getElementById("s-hoje").addEventListener("click",e=>{
+ if(e.target.closest("#hclear-done")){
+  S.tasks=S.tasks.filter(t=>!t.done);
+  save();renderAll();return;
+ }
+ const delB=e.target.closest("[data-htdel]");
+ if(delB){
+  S.tasks=S.tasks.filter(x=>String(x.id)!==String(delB.dataset.htdel));
+  save();renderAll();return;
+ }
+ const b=e.target.closest(".chk");
+ if(b){
+  const t=S.tasks.find(x=>String(x.id)===String(b.dataset.i));
+  if(t){t.done=!t.done;save();renderAll();}
+ }
+});
 
 /* Agenda */
 let selAgBlock=null,selMonthDay=ymd(now);
@@ -1103,12 +1126,18 @@ function mats(){
   const fHref=m.file?(m.file.data||blobCache.get(String(m.id))||""):"";
   const isImg=m.file&&fHref&&/^image\//i.test(m.file.type||"");
   const fileCard=m.file?`
-   ${isImg?`<img src="${fHref}" alt="${esc(m.file.name)}" style="width:100%;max-height:190px;object-fit:cover;border-radius:12px;margin-top:10px;border:1px solid var(--line)">`:""}
-   <a class="mat-att" ${fHref?`href="${fHref}" download="${esc(m.file.name)}"`:`href="#" onclick="return false"`}>
+   ${isImg?`<img src="${fHref}" data-mview="${m.id}" alt="${esc(m.file.name)}" title="Toque para ampliar" style="width:100%;max-height:190px;object-fit:cover;border-radius:12px;margin-top:10px;border:1px solid var(--line);cursor:pointer">`:""}
+   <div class="mat-att" style="flex-wrap:wrap">
     <span class="mat-att-ic">${esc(fileExt(m.file.name))}</span>
-    <span style="flex:1;min-width:0"><span style="display:block;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.file.name)}</span><span class="cap">${fmtBytes(m.file.size)} · ${fHref?"toque para baixar":"anexado nesta sessão"}</span></span>
-    <span class="cap" style="color:var(--g);font-weight:700">Baixar ↓</span>
-   </a>`:"";
+    <div style="flex:1;min-width:120px;cursor:pointer" data-mview="${m.id}">
+     <span style="display:block;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.file.name)}</span>
+     <span class="cap">${fmtBytes(m.file.size)} · ${fHref?"pronto para visualizar":"carregando anexo..."}</span>
+    </div>
+    <div class="row" style="gap:6px;margin-left:auto">
+     <button type="button" class="pl" data-mview="${m.id}" style="cursor:pointer;color:var(--g);border-color:var(--sage);font-weight:700">Visualizar</button>
+     ${fHref?`<a class="pl" href="${fHref}" download="${esc(m.file.name)}" style="text-decoration:none;color:var(--ink)">Baixar ↓</a>`:""}
+    </div>
+   </div>`:"";
   const stOk=(m.st&&m.st.ok)||0,stN=(m.st&&m.st.n)||0;
   return `<div class="card"><div class="row"><span class="pl"><i class="dot" style="background:${K[1]}"></i>${K[0]}</span><span class="cap">${esc(m.s)}</span><button type="button" class="del" data-mdel="${m.id}" aria-label="Remover" style="margin-left:auto">×</button></div><div class="tt" style="margin:6px 0 4px">${esc(m.t)}</div>${bodyTxt?`<div class="pre">${esc(bodyTxt)}</div>`:""}${linkCard}${fileCard}${m.k==="exercicio"?`<details><summary class="cap" style="margin-top:8px">Ver resposta · acertos ${stOk}/${stN}</summary><div class="pre ans">${esc(m.a||"Sem gabarito cadastrado.")}</div></details>`:""}</div>`}).join("")||'<div class="cap" style="grid-column:1/-1">Nenhum material aqui ainda. Adicione conteúdos, links ou anexos abaixo.</div>';
  hydrateMatFiles();
@@ -1267,7 +1296,72 @@ function buildPracticeFromBase(){
  $("pracbox").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 
+async function openMatViewer(mid){
+ const m=S.mats.find(x=>String(x.id)===String(mid));
+ if(!m||!m.file)return;
+ const modal=$("matviewer"),body=$("mv-body"),dlEl=$("mv-dl");
+ $("mv-ext").textContent=fileExt(m.file.name);
+ $("mv-title").textContent=m.file.name;
+ $("mv-sub").textContent=`${m.s} · ${fmtBytes(m.file.size)}`;
+ body.innerHTML='<div class="cap">Carregando arquivo...</div>';
+ modal.style.display="flex";
+
+ let href=m.file.data||blobCache.get(String(m.id))||"";
+ let rawBlob=null;
+ if(!href){
+  try{
+   rawBlob=await matDB.get(m.id);
+   if(rawBlob){
+    href=URL.createObjectURL(rawBlob);
+    blobCache.set(String(m.id),href);
+   }
+  }catch(e){}
+ }
+ if(!href){
+  dlEl.style.display="none";
+  body.innerHTML='<div style="text-align:center;padding:24px"><div class="tt" style="margin-bottom:6px">Arquivo não disponível</div><div class="cap">Este anexo foi salvo apenas na memória de uma sessão anterior. Anexe o arquivo novamente para visualizar.</div></div>';
+  return;
+ }
+ dlEl.style.display="inline-flex";
+ dlEl.href=href;
+ dlEl.download=m.file.name;
+
+ const mime=(m.file.type||"").toLowerCase();
+ const ext=fileExt(m.file.name).toLowerCase();
+ if(mime.startsWith("image/")||["png","jpg","jpeg","gif","webp","svg","bmp"].includes(ext)){
+  body.innerHTML=`<img src="${href}" alt="${esc(m.file.name)}" style="max-width:100%;max-height:72vh;object-fit:contain;border-radius:10px">`;
+ }else if(mime==="application/pdf"||ext==="pdf"){
+  body.innerHTML=`<iframe src="${href}" title="${esc(m.file.name)}" style="width:100%;height:72vh;border:0;border-radius:10px;background:#fff"></iframe>`;
+ }else if(mime.startsWith("video/")||["mp4","webm","ogg"].includes(ext)){
+  body.innerHTML=`<video src="${href}" controls style="max-width:100%;max-height:72vh;border-radius:10px"></video>`;
+ }else if(mime.startsWith("audio/")||["mp3","wav","m4a","oga"].includes(ext)){
+  body.innerHTML=`<div style="width:100%;max-width:460px;padding:24px;text-align:center"><div class="tt" style="margin-bottom:12px">${esc(m.file.name)}</div><audio src="${href}" controls style="width:100%"></audio></div>`;
+ }else if(mime.startsWith("text/")||["txt","md","csv","json","js","py","html","css","xml","log","tex"].includes(ext)){
+  try{
+   const resp=await fetch(href);
+   const txt=await resp.text();
+   body.innerHTML=`<pre style="width:100%;margin:0;padding:12px;white-space:pre-wrap;word-break:break-word;font:400 14px/20px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);align-self:start">${esc(txt.slice(0,120000))}</pre>`;
+  }catch(e){
+   body.innerHTML=`<div style="text-align:center;padding:24px"><div class="tt" style="margin-bottom:8px">${esc(m.file.name)}</div><a class="btn" href="${href}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;text-decoration:none">Abrir em nova aba ↗</a></div>`;
+  }
+ }else{
+  body.innerHTML=`<div style="text-align:center;padding:24px;max-width:420px">
+   <div class="tt" style="margin-bottom:6px">${esc(m.file.name)}</div>
+   <div class="cap" style="margin-bottom:16px">Pré-visualização direta indisponível para este formato (${esc(ext.toUpperCase())}). Você pode abrir em nova aba ou baixar o arquivo.</div>
+   <div class="row" style="justify-content:center;gap:10px">
+    <a class="btn s" href="${href}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;text-decoration:none">Abrir em nova aba ↗</a>
+    <a class="btn" href="${href}" download="${esc(m.file.name)}" style="display:inline-flex;align-items:center;text-decoration:none">Baixar arquivo ↓</a>
+   </div>
+  </div>`;
+ }
+}
+$("mv-close").addEventListener("click",()=>{$("matviewer").style.display="none";$("mv-body").innerHTML=""});
+$("matviewer").addEventListener("click",e=>{if(e.target.id==="matviewer"){$("matviewer").style.display="none";$("mv-body").innerHTML=""}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("matviewer").style.display==="flex"){$("matviewer").style.display="none";$("mv-body").innerHTML=""}});
+
 $("s-materiais").addEventListener("click",e=>{
+ const viewTarget=e.target.closest("[data-mview]");
+ if(viewTarget){openMatViewer(viewTarget.dataset.mview);return}
  const b=e.target.closest("button");if(!b)return;
  if(b.dataset.s){mSub=b.dataset.s;mats();return}
  if(b.dataset.mdel){
@@ -1478,5 +1572,19 @@ paint();
 document.querySelector(".sw").onclick=e=>e.currentTarget.classList.toggle("on");
 </script>
 <div class="ag-tip" id="agtip" role="tooltip"></div>
+<div id="matviewer" style="display:none;position:fixed;inset:0;z-index:250;background:rgba(38,32,28,.72);backdrop-filter:blur(6px);padding:16px;align-items:center;justify-content:center">
+ <div class="card" style="width:100%;max-width:860px;max-height:90vh;display:flex;flex-direction:column;margin:0;padding:16px;gap:12px">
+  <div class="row" style="gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px">
+   <span class="mat-att-ic" id="mv-ext">ARQ</span>
+   <div style="flex:1;min-width:0">
+    <div class="tt" id="mv-title" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Arquivo</div>
+    <div class="cap" id="mv-sub"></div>
+   </div>
+   <a class="btn s" id="mv-dl" href="#" download style="display:inline-flex;align-items:center;height:38px;padding:0 14px;font-size:14px;text-decoration:none">Baixar ↓</a>
+   <button type="button" class="del" id="mv-close" aria-label="Fechar visualização">×</button>
+  </div>
+  <div id="mv-body" style="flex:1;min-height:240px;overflow:auto;display:grid;place-items:center;background:var(--bg);border-radius:14px;border:1px solid var(--line);padding:10px"></div>
+ </div>
+</div>
 </body>
 </html>
