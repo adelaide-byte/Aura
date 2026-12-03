@@ -216,26 +216,32 @@ nav{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-f
     <div class="card warn" id="hwarn"></div>
     <div class="tt" id="today-title" style="margin:16px 0 8px"></div>
     <div id="tasks"></div>
-    <div class="cap" style="margin-top:14px">Já reservado hoje</div>
+    <div class="row" style="margin-top:14px"><div class="cap">Já reservado hoje</div><button class="del" id="hmanage" style="margin-left:auto;font-size:13px;min-height:28px;padding:0 8px;color:var(--g);font-weight:700">Gerenciar</button></div>
     <div class="fixed" id="hfixed"></div>
   </section>
 
   <section class="screen" id="s-agenda">
     <h1>Agenda</h1><p class="sub">Tudo da sua rotina em um só lugar</p>
-    <div class="seg" id="seg"><button class="on" data-v="w">Semana</button><button data-v="m">Mês</button><button data-v="d">Dia</button></div>
+    <div class="seg" id="seg"><button class="on" data-v="w">Semana</button><button data-v="m">Mês</button><button data-v="d">Dia</button><button data-v="f">Fixos</button></div>
     <div class="fixed" id="legend" style="margin-top:0">
       <span class="pl"><i class="dot" style="background:var(--c-fac)"></i>Faculdade</span><span class="pl"><i class="dot" style="background:var(--c-tra)"></i>Trabalho</span><span class="pl"><i class="dot" style="background:var(--c-laz)"></i>Lazer</span><span class="pl"><i class="dot" style="background:var(--c-fam)"></i>Família</span><span class="pl"><i class="dot" style="background:var(--c-des)"></i>Descanso</span>
     </div>
     <div id="agendabox"></div>
-<div id="rotbox" style="display:none"><div class="chips" id="rchips"></div>
+<div id="rotbox" style="display:none"><div id="dayonly"><div class="chips" id="rchips"></div>
     <div class="card" id="rtl"></div>
-    <div class="card warn" id="rwarn"></div>
-    <div class="tt" style="margin:16px 0 8px">Compromissos fixos</div>
+    <div class="card warn" id="rwarn"></div></div>
+    <div class="row" style="margin:16px 0 8px"><div class="tt">Compromissos fixos</div><button class="btn s" id="fnewbtn" type="button" style="margin-left:auto;height:36px;padding:0 12px;font-size:14px">+ Novo</button></div>
     <div id="ritems"></div>
     <details class="card" id="fcard"><summary class="tt" id="fsum">Adicionar compromisso</summary>
       <div class="fgrid">
         <select class="in" id="ftype" aria-label="Tipo"></select>
         <input class="in" id="ftitle" placeholder="Nome (ex.: Estágio no banco)">
+        <div class="row" style="gap:6px;flex-wrap:wrap">
+          <button class="pl" type="button" data-preset="wd5" style="cursor:pointer">Seg–Sex</button>
+          <button class="pl" type="button" data-preset="wknd" style="cursor:pointer">Fim de semana</button>
+          <button class="pl" type="button" data-preset="all" style="cursor:pointer">Todos os dias</button>
+          <button class="pl" type="button" data-preset="none" style="cursor:pointer">Limpar</button>
+        </div>
         <div class="dys" id="fdays"></div>
         <div class="two"><input class="in" type="time" id="fs" value="08:00" aria-label="Início"><input class="in" type="time" id="fe" value="09:00" aria-label="Fim"></div>
         <div class="row" style="gap:8px">
@@ -311,7 +317,8 @@ nav{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-f
       <button class="btn" id="gimp" style="width:100%;margin-top:12px">Importar do Classroom</button>
       <input type="file" id="file" accept=".ics,.csv,text/calendar,text/csv" hidden>
       <button class="btn s" id="imp" style="width:100%;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px"><svg class="i"><use href="#sync"/></svg>Importar por arquivo</button>
-      <p class="cap" style="margin:8px 0 0">Importa as atividades com prazo dos seus cursos. O peso na nota e o tempo de estudo não vêm do Classroom: ajuste na Agenda, em Dia. Também dá para importar por arquivo (.ics ou .csv).</p>
+      <div id="pcourses" class="fixed" style="margin:10px 0 0"></div>
+      <p class="cap" style="margin:8px 0 0">Importa suas turmas ativas e atividades com prazo. O peso na nota e o tempo de estudo não vêm do Classroom: ajuste na Agenda, em Dia. Também dá para importar por arquivo (.ics ou .csv).</p>
     </div>
     <div class="card">
       <div class="row"><div class="ib"><svg class="i"><use href="#bell"/></svg></div><div><div class="tt">Lembretes</div><div class="cap">3 dias antes · silêncio das 22h às 7h</div></div><button class="sw on" aria-label="Lembretes"></button></div>
@@ -392,7 +399,7 @@ const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 
 /* Planejamento: compromissos primeiro, estudo no tempo livre */
 function plan(){
- const days=[...Array(7)].map((_,n)=>{const dt=addD(n),wd=(dt.getDay()+6)%7,its=S.items.filter(x=>x.days.includes(wd)).sort((a,b)=>mins(a.start)-mins(b.start));
+ const days=[...Array(7)].map((_,n)=>{const dt=addD(n),wd=(dt.getDay()+6)%7,its=S.items.filter(x=>!x.off&&x.days.includes(wd)).sort((a,b)=>mins(a.start)-mins(b.start));
   const all=its.reduce((a,x)=>a+dur(x),0),comp=its.filter(x=>LOAD.includes(x.type)).reduce((a,x)=>a+dur(x),0),free=Math.max(0,16-all-1.5);
   return{n,dt,wd,its,comp,all,free,c1:Math.max(0,Math.min(4,S.limit-comp,free)),c2:Math.min(5,free),study:0,blocks:[],ymd:ymd(dt)}});
  const miss=[];
@@ -421,13 +428,17 @@ function hoje(){const P=plan(),open=S.tasks.filter(t=>!t.done).sort((a,b)=>a.due
  document.getElementById("today-title").textContent=open.length?`Você tem ${open.length} ${open.length>1?"pendências":"pendência"}, por prioridade`:"Dia livre. Aproveite o descanso.";
  const Lb={u:["t-u","urgente","Urgente"],a:["t-a","atencao","Atenção"],o:["t-o","tranquilo","Tranquilo"]};
  document.getElementById("tasks").innerHTML=S.tasks.slice().sort((a,b)=>(a.done-b.done)||(a.due<b.due?-1:a.due>b.due?1:b.w-a.w)).map(t=>{const l=Lb[lv(t)];const notaTxt=t.grade!=null?`nota ${t.grade}/${t.w}`:`vale ${t.w}%`;return `<div class="card task ${t.done?"done":""}" style="--acc:${t.done?"var(--line)":({u:"var(--urg)",a:"var(--attc)",o:"var(--okc)"})[lv(t)]}"><button class="chk" data-i="${t.id}" aria-label="Concluir">${ico("check")}</button><div><div class="tt">${esc(t.t)}</div><div class="cap">${esc(t.s)} · ${fh(t.e/60)}</div></div><div class="right"><span class="tag ${l[0]}">${ico(l[1])}${l[2]}</span><span class="cap">${notaTxt} · ${dlab(t)}</span></div></div>`}).join("");
- document.getElementById("hfixed").innerHTML=P.days[0].its.map(x=>`<span class="pl"><i class="dot" style="background:${col[TY[x.type][1]]}"></i>${esc(x.title)} ${x.start}–${x.end}</span>`).join("")||'<span class="cap">Nada fixo hoje.</span>'}
+ document.getElementById("hfixed").innerHTML=P.days[0].its.map(x=>`<button type="button" class="pl" data-hedit="${x.id}" style="cursor:pointer;color:var(--ink)"><i class="dot" style="background:${col[TY[x.type][1]]}"></i>${esc(x.title)} ${x.start}–${x.end}</button>`).join("")||'<span class="cap">Nada fixo hoje.</span>'}
+document.getElementById("hmanage").onclick=()=>{document.querySelector('nav button[data-k="agenda"]').click();document.querySelector('#seg button[data-v="f"]').click()};
+document.getElementById("hfixed").addEventListener("click",e=>{const b=e.target.closest("[data-hedit]");if(!b)return;document.querySelector('nav button[data-k="agenda"]').click();document.querySelector('#seg button[data-v="f"]').click();startEditItem(b.dataset.hedit)});
 document.getElementById("tasks").addEventListener("click",e=>{const b=e.target.closest(".chk");if(!b)return;const t=S.tasks.find(x=>x.id==b.dataset.i);t.done=!t.done;save();renderAll()});
 
 /* Agenda */
-function agenda(v){curV=v;const P=plan(),el=document.getElementById("agendabox"),dv=v==="d";
- document.getElementById("rotbox").style.display=dv?"block":"none";el.style.display=dv?"none":"block";document.getElementById("legend").style.display=dv?"none":"flex";
- if(dv){document.getElementById("agendahint").style.display="none";rotina();return}
+function agenda(v){curV=v;const P=plan(),el=document.getElementById("agendabox"),dv=v==="d"||v==="f";
+ document.getElementById("rotbox").style.display=dv?"block":"none";
+ document.getElementById("dayonly").style.display=v==="d"?"block":"none";
+ el.style.display=dv?"none":"block";document.getElementById("legend").style.display=dv?"none":"flex";
+ if(dv){document.getElementById("agendahint").style.display="none";if(v==="f")document.getElementById("fcard").open=true;rotina();return}
  if(v==="w")el.innerHTML=`<div class="week">${dn.map((n,wd)=>{const day=P.days.find(d=>d.wd===wd);return `<div class="day ${day.n===0?"today":""}"><b>${n}</b>${day.its.map(x=>`<div class="blk" style="background:${col[TY[x.type][1]]}">${TY[x.type][2]}</div>`).join("")}${day.study>0?`<div class="blk st">Estudo ${fh(day.study)}</div>`:""}</div>`}).join("")}</div>`;
  else{const y=now.getFullYear(),m=now.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();let g=dn.map(x=>`<div class="h">${x[0]}</div>`).join("");for(let i=0;i<first;i++)g+="<div></div>";
   for(let k=1;k<=n;k++){const key=ymd(new Date(y,m,k)),w=(first+k-1)%7,cs=[...new Set(S.items.filter(x=>x.days.includes(w)).map(x=>TY[x.type][1]))].filter(c=>c!=="d").slice(0,3).map(c=>col[c]);if(S.tasks.some(t=>!t.done&&t.due===key))cs.push("var(--urg)");
@@ -486,14 +497,19 @@ function rotina(){const P=plan(),sel=Math.min(S.sel||0,6),d=P.days[sel];
   .concat(d.blocks.map(b=>`<div class="tl st"><span style="flex:1">Estudo · ${esc(b.t)}</span><span>${fh(b.h)}</span></div>`));
  document.getElementById("rtl").innerHTML=rows.join("")||'<div class="cap">Dia livre. Aproveite o descanso.</div>';
  wcard(document.getElementById("rwarn"),d);
- document.getElementById("ritems").innerHTML=S.items.map(x=>`<div class="card tl" style="margin-bottom:8px;${editItemId===x.id?"border-color:var(--g);background:var(--mist)":""}"><i class="dot" style="background:${col[TY[x.type][1]]}"></i><span style="flex:1">${esc(x.title)}<br><span class="cap">${TY[x.type][0]} · ${dlab2(x.days)} · ${x.start}–${x.end}</span></span><button class="del" data-edit="${x.id}" aria-label="Editar" title="Editar"><svg class="i" style="width:18px;height:18px;pointer-events:none"><use href="#edit"/></svg></button><button class="del" data-del="${x.id}" aria-label="Remover" title="Remover">×</button></div>`).join("");
+ document.getElementById("ritems").innerHTML=S.items.length?S.items.map(x=>{
+  const ov=S.items.some(y=>y.id!==x.id&&!x.off&&!y.off&&x.days.some(dy=>y.days.includes(dy))&&mins(x.start)<mins(y.end)&&mins(x.end)>mins(y.start));
+  return `<div class="card tl" style="margin-bottom:8px;${x.off?"opacity:.58;":""}${editItemId===x.id?"border-color:var(--g);background:var(--mist)":""}"><i class="dot" style="background:${col[TY[x.type][1]]}"></i><span style="flex:1;min-width:0">${esc(x.title)}${x.off?' <span class="cap">(pausado)</span>':""}<br><span class="cap">${TY[x.type][0]} · ${dlab2(x.days)} · ${x.start}–${x.end}${ov?' · <b style="color:var(--urg)">conflito de horário</b>':""}</span></span><button class="sw ${x.off?"":"on"}" data-tog="${x.id}" aria-label="${x.off?"Ativar":"Pausar"}" title="${x.off?"Ativar compromisso":"Pausar compromisso"}" style="margin-left:0"></button><button class="del" data-edit="${x.id}" aria-label="Editar" title="Editar"><svg class="i" style="width:18px;height:18px;pointer-events:none"><use href="#edit"/></svg></button><button class="del" data-del="${x.id}" aria-label="Remover" title="Remover">×</button></div>`}).join(""):'<div class="cap">Nenhum compromisso fixo cadastrado. Clique em "+ Novo" para adicionar.</div>';
  document.getElementById("rtasks").innerHTML=S.tasks.slice().sort((a,b)=>a.due<b.due?-1:1).map(t=>{const nota=t.grade!=null?` · nota ${t.grade}/${t.w}`:` · ${t.w}%`;return `<div class="card tl" style="margin-bottom:8px"><i class="dot" style="background:var(--urg)"></i><span style="flex:1">${esc(t.t)}<br><span class="cap">${esc(t.s)} · ${t.k==="prova"?"Prova":"Atividade"} · ${fd(t.due)} · ${fh(t.e/60)}${nota}</span></span><button class="del" data-dt="${t.id}" aria-label="Remover">×</button></div>`}).join("");
  document.getElementById("flim").value=S.limit}
-function renderAll(){hoje();agenda(curV);carga();rotina();mats()}
+function renderAll(){hoje();agenda(curV);carga();rotina();mats();renderCourses()}
 document.getElementById("fdays").innerHTML=dn.map((n,i)=>`<label><input type="checkbox" value="${i}">${n}</label>`).join("");
 document.getElementById("ftype").innerHTML=Object.keys(TY).map(k=>`<option value="${k}">${TY[k][0]}</option>`).join("");
-document.getElementById("rotbox").addEventListener("click",e=>{const t=e.target,c=t.closest("[data-d]"),eb=t.closest("[data-edit]"),db=t.closest("[data-del]"),dtb=t.closest("[data-dt]");
+document.getElementById("rotbox").addEventListener("click",e=>{const t=e.target,c=t.closest("[data-d]"),eb=t.closest("[data-edit]"),db=t.closest("[data-del]"),dtb=t.closest("[data-dt]"),tb=t.closest("[data-tog]"),pr=t.closest("[data-preset]");
  if(c){S.sel=+c.dataset.d;save();rotina();return}
+ if(pr){const map={wd5:[0,1,2,3,4],wknd:[5,6],all:[0,1,2,3,4,5,6],none:[]}[pr.dataset.preset]||[];document.querySelectorAll("#fdays input").forEach(cb=>cb.checked=map.includes(+cb.value));return}
+ if(t.id==="fnewbtn"){resetItemForm();document.getElementById("imsg").textContent="";const fc=document.getElementById("fcard");fc.open=true;fc.scrollIntoView({behavior:"smooth",block:"center"});document.getElementById("ftitle").focus();return}
+ if(tb){const it=S.items.find(x=>x.id==tb.dataset.tog);if(it){it.off=!it.off;save();renderAll()}return}
  if(eb){startEditItem(eb.dataset.edit);return}
  if(db){if(editItemId==db.dataset.del)resetItemForm();S.items=S.items.filter(x=>x.id!=db.dataset.del);save();renderAll();return}
  if(dtb){S.tasks=S.tasks.filter(x=>x.id!=dtb.dataset.dt);save();renderAll();return}
@@ -528,13 +544,21 @@ function parseICS(txt){const L=txt.replace(/\r?\n[ \t]/g,"").split(/\r?\n/);let 
 function parseCSV(txt){const rows=txt.split(/\r?\n/).filter(Boolean).map(r=>r.split(/[;,]/).map(c=>c.trim().replace(/^"|"$/g,"")));
  if(rows.length&&/t[ií]tulo|atividade|title/i.test(rows[0][0]))rows.shift();
  return rows.map(r=>{let dt=r[2]||"";const m=dt.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)dt=m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");return{t:r[0],s:r[1]||"Classroom",due:dt,e:+r[3]||0,w:+r[4]||0}}).filter(x=>x.t&&/^\d{4}-\d{2}-\d{2}$/.test(x.due))}
-function importar(list){let a=0,sk=0;const today=ymd(addD(0));
+function importar(list,courses=[]){let a=0,sk=0,ca=0;const today=ymd(addD(0));
+ S.courses=S.courses||[];
+ courses.forEach(cn=>{if(cn&&!S.courses.includes(cn)){S.courses.push(cn);ca++}});
+ const fromList=[...new Set(list.map(x=>x.s).filter(Boolean))];
+ fromList.forEach(cn=>{if(cn!=="Classroom"&&!S.courses.includes(cn)){S.courses.push(cn);ca++}});
+ if(courses.length||list.length){S.mats=S.mats.filter(m=>!m.demo)}
  if(list.some(x=>x.due>=today||x.grade!=null))S.tasks=S.tasks.filter(t=>!t.demo);
  list.forEach(x=>{const ex=S.tasks.find(t=>(x.gid&&t.gid===x.gid)||(t.t===x.t&&t.due===x.due));
   if(ex){if(x.gid&&x.done&&!ex.done)ex.done=true;if(x.grade!=null)ex.grade=x.grade;sk++;return}
   if(x.due<today&&x.grade==null){sk++;return}
   S.tasks.push({id:Date.now()+a,gid:x.gid,t:x.t,s:x.s,due:x.due,e:x.e||60,w:x.w||10,grade:x.grade,k:/prova|avalia|exame|teste/i.test(x.t)?"prova":"atividade",done:!!x.done});a++});
- save();renderAll();return `${a} importadas, ${sk} ignoradas (repetidas ou com prazo passado sem nota). Ajuste tempo e peso na Agenda, em Dia.`}
+ save();renderAll();
+ const totalTurmas=courses.length||fromList.length;
+ const turmaTxt=totalTurmas?`${totalTurmas} ${totalTurmas>1?"turmas encontradas":"turma encontrada"}${ca?` (${ca} novas)`:""}. `:"";
+ return `${turmaTxt}${a} atividades importadas, ${sk} ignoradas (repetidas ou com prazo passado sem nota). Ajuste tempo e peso na Agenda, em Dia.`}
 document.getElementById("imp").onclick=()=>document.getElementById("file").click();
 document.getElementById("file").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;
  f.text().then(txt=>{const l=/\.ics$/i.test(f.name)?parseICS(txt):parseCSV(txt);document.getElementById("cls").textContent=l.length?importar(l):"Nenhuma atividade com data foi encontrada neste arquivo."}).catch(()=>{document.getElementById("cls").textContent="Não foi possível ler o arquivo."});e.target.value=""});
@@ -546,8 +570,10 @@ if(!S.mats)S.mats=[
  {id:3,k:"exercicio",s:"Estatística",t:"Média simples",b:"Calcule a média dos valores 4, 8, 6 e 10.",a:"(4 + 8 + 6 + 10) / 4 = 7",st:{ok:0,n:0},demo:1}];
 let mSub="Todas",mQ="",prac=null;
 const $=id=>document.getElementById(id);
-function mats(){const subs=["Todas",...new Set(S.mats.map(m=>m.s))];if(!subs.includes(mSub))mSub="Todas";
+function allSubjects(){return [...new Set([...(S.courses||[]),...S.tasks.map(t=>t.s),...S.mats.map(m=>m.s)].filter(Boolean))]}
+function mats(){const subs=["Todas",...allSubjects()];if(!subs.includes(mSub))mSub="Todas";
  $("mchips").innerHTML=subs.map(s=>`<button class="${s===mSub?"on":""}" data-s="${esc(s)}">${esc(s)}</button>`).join("");
+ if(typeof syncFocoSubs==="function")syncFocoSubs();
  const L=S.mats.filter(m=>(mSub==="Todas"||m.s===mSub)&&(!mQ||(m.t+m.b+m.s).toLowerCase().includes(mQ)));
  $("mlist").innerHTML=L.map(m=>{const K=MK[m.k],isL=m.k==="link"&&/^https:\/\//.test(m.b.trim());
   return `<div class="card"><div class="row"><span class="pl"><i class="dot" style="background:${K[1]}"></i>${K[0]}</span><span class="cap">${esc(m.s)}</span><button class="del" data-mdel="${m.id}" aria-label="Remover" style="margin-left:auto">×</button></div><div class="tt" style="margin:4px 0">${esc(m.t)}</div><div class="pre">${isL?`<a href="${esc(m.b.trim())}" target="_blank" rel="noopener noreferrer">${esc(m.b.trim())}</a>`:esc(m.b)}</div>${m.k==="exercicio"?`<details><summary class="cap" style="margin-top:8px">Ver resposta · acertos ${m.st.ok}/${m.st.n}</summary><div class="pre ans">${esc(m.a||"Sem gabarito cadastrado.")}</div></details>`:""}</div>`}).join("")||'<div class="cap">Nenhum material aqui ainda. Adicione abaixo.</div>';
@@ -584,7 +610,8 @@ async function gerar(){const s=$("gs").value.trim()||"Geral",tp=$("gt").value.tr
 try{claude.use("sample").then(s=>{if(s)$("mgen").style.display="block"}).catch(()=>{})}catch(e){}
 
 /* Login e Perfil */
-function applyUser(){greetUser();$("pname").textContent=S.name||"Estudante";$("pmail").textContent=S.email||""}
+function renderCourses(){const el=$("pcourses");if(!el)return;const cs=S.courses||[];el.innerHTML=cs.length?cs.map(c=>`<span class="pl"><i class="dot" style="background:var(--c-fac)"></i>${esc(c)}</span>`).join(""):""}
+function applyUser(){greetUser();$("pname").textContent=S.name||"Estudante";$("pmail").textContent=S.email||"";renderCourses()}
 function enter(n,e){S.name=n;S.email=e||"";save();$("login").style.display="none";applyUser()}
 $("peditbtn").onclick=()=>{
  $("pnamein").value=S.name||"";
@@ -609,7 +636,7 @@ $("lgo").onclick=async()=>{let nm="",em="";$("lmsg").textContent="";
  $("lmanual").style.display="block";$("lmsg").textContent="Digite como quer ser chamada."};
 $("lenter").onclick=()=>{const v=$("lname").value.trim();if(v)enter(v,"")};
 $("logout").onclick=()=>{gTok="";S.name="";S.email="";save();$("peditbox").style.display="none";$("lmanual").style.display="none";$("lname").value="";$("login").style.display="flex";applyUser()};
-document.querySelector(".fab").onclick=()=>{resetItemForm();document.querySelector('#seg button[data-v="d"]').click();const d=document.getElementById("fcard");d.open=true;d.scrollIntoView({block:"center"})};
+document.querySelector(".fab").onclick=()=>{resetItemForm();document.querySelector('#seg button[data-v="f"]').click();const d=document.getElementById("fcard");d.open=true;d.scrollIntoView({block:"center"})};
 /* Google: login e Classroom */
 let gTok="",gExp=0,gOk=true,gForce=false;
 function gtoken(cb,fail){
@@ -672,13 +699,20 @@ async function gclass(tok){
       p=j.nextPageToken||"";
     }while(p);
   }
-  return out;
+  return {items:out,courses:cs.map(c=>c.name).filter(Boolean)};
 }
 function gimport(){const m=$("cls");
  gtoken(async tok=>{
   if(!gOk){gTok="";m.textContent="As permissões do Classroom não foram marcadas. Clique em Importar de novo e marque todas as caixas na tela do Google.";return}
-  m.textContent="Importando do Classroom...";
-  try{m.textContent=importar(await gclass(tok))}
+  m.textContent="Buscando turmas e atividades do Classroom...";
+  try{
+   const res=await gclass(tok);
+   if(!res.courses.length&&!res.items.length){
+    m.textContent="Nenhuma turma ativa foi encontrada nesta conta do Google Classroom.";
+    return;
+   }
+   m.textContent=importar(res.items,res.courses);
+  }
   catch(e){const r=String(e.reason||""),d=[e.reason,e.apiMsg].filter(Boolean).join(": ").slice(0,200);
    m.textContent=e.status===403?(/SERVICE_DISABLED/.test(r)?"A Classroom API está desativada no projeto deste ID do cliente. Ative-a no Google Cloud.":/SCOPE/.test(r)?"Faltam permissões do Classroom. Remova o acesso do Aura em myaccount.google.com/permissions e entre de novo marcando todas as caixas.":"O Google negou o acesso ao Classroom"+(d?" ("+d+")":"")+"."):e.status===401?"A sessão do Google expirou. Tente de novo.":"Não foi possível importar agora"+(e.status?" (erro "+e.status+")":"")+"."}},msg=>{m.textContent=msg})}
 $("gimp").onclick=gimport;
@@ -688,16 +722,25 @@ applyUser();
 renderAll();
 
 /* Foco */
-const subs=["Cálculo II","Estatística","Administração II"],logm={"Cálculo II":50,"Estatística":25,"Administração II":0};let cur=subs[0];
-document.getElementById("subj").innerHTML=subs.map((s,i)=>`<button class="${i?"":"on"}">${s}</button>`).join("");
+let subs=allSubjects();if(!subs.length)subs=["Cálculo II","Estatística","Administração II"];
+const logm=S.logm||(S.logm={"Cálculo II":50,"Estatística":25,"Administração II":0});let cur=subs[0];
+function syncFocoSubs(){
+ const latest=allSubjects();
+ if(latest.length)subs=latest;
+ if(!subs.includes(cur))cur=subs[0];
+ subs.forEach(s=>{if(logm[s]==null)logm[s]=0});
+ const el=document.getElementById("subj");
+ if(el)el.innerHTML=subs.map(s=>`<button class="${s===cur?"on":""}">${esc(s)}</button>`).join("");
+ if(document.getElementById("log"))renderLog();
+}
 document.getElementById("subj").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cur=b.textContent;document.querySelectorAll("#subj button").forEach(x=>x.classList.toggle("on",x===b));});
-function renderLog(){const t=Object.values(logm).reduce((a,b)=>a+b,0)||1;document.getElementById("log").innerHTML=subs.map(s=>`<div style="margin-bottom:10px"><div class="row"><span>${s}</span><span class="cap" style="margin-left:auto">${logm[s]} min</span></div><div class="hbar"><i style="width:${logm[s]/t*100}%"></i></div></div>`).join("");}
-renderLog();
+function renderLog(){const t=Object.values(logm).reduce((a,b)=>a+b,0)||1;document.getElementById("log").innerHTML=subs.map(s=>`<div style="margin-bottom:10px"><div class="row"><span>${esc(s)}</span><span class="cap" style="margin-left:auto">${logm[s]||0} min</span></div><div class="hbar"><i style="width:${(logm[s]||0)/t*100}%"></i></div></div>`).join("");}
+syncFocoSubs();
 let brk=false,left=1500,tot2=1500,run=false,tm=null,acc=0;
 const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
 function paint(){document.getElementById("time").textContent=fmt(left);document.getElementById("prog").style.strokeDashoffset=653.5*(1-left/tot2);document.getElementById("prog").style.stroke=brk?"var(--terra)":"var(--g)";document.getElementById("mode").textContent=brk?"Pausa de 5 min":"Estudo";document.getElementById("skip").textContent=brk?"Estudo":"Pausa";document.getElementById("go").innerHTML=ico(run?"pause":"play");}
 function setMode(b){brk=b;tot2=left=b?300:1500;paint();}
-function tick(){left--;if(!brk){acc++;if(acc===60){acc=0;logm[cur]++;renderLog();}}if(left<=0){stop();setMode(!brk);}else paint();}
+function tick(){left--;if(!brk){acc++;if(acc===60){acc=0;logm[cur]=(logm[cur]||0)+1;save();renderLog();}}if(left<=0){stop();setMode(!brk);}else paint();}
 function stop(){run=false;clearInterval(tm);paint();}
 document.getElementById("go").onclick=()=>{if(run)stop();else{run=true;tm=setInterval(tick,1000);paint();}};
 document.getElementById("reset").onclick=()=>{stop();setMode(false);};
