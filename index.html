@@ -290,16 +290,10 @@ nav{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-f
       <div class="fgrid">
         <select class="in" id="ftype" aria-label="Tipo"></select>
         <input class="in" id="ftitle" placeholder="Nome (ex.: Estágio no banco)">
-        <div class="row" style="gap:6px;flex-wrap:wrap">
-          <button class="pl" type="button" data-preset="wd5" style="cursor:pointer">Seg–Sex</button>
-          <button class="pl" type="button" data-preset="wknd" style="cursor:pointer">Fim de semana</button>
-          <button class="pl" type="button" data-preset="all" style="cursor:pointer">Todos os dias</button>
-          <button class="pl" type="button" data-preset="none" style="cursor:pointer">Limpar</button>
-        </div>
-        <div class="dys" id="fdays"></div>
-        <div class="two"><input class="in" type="time" id="fs" value="08:00" aria-label="Início"><input class="in" type="time" id="fe" value="09:00" aria-label="Fim"></div>
+        <div id="fslots"></div>
+        <button class="btn s" id="faddslot" type="button" style="height:40px;font-size:14px">+ Adicionar outro dia / horário</button>
         <div class="row" style="gap:8px">
-          <button class="btn" id="addi" style="flex:1">Adicionar</button>
+          <button class="btn" id="addi" type="button" style="flex:1">Adicionar</button>
           <button class="btn s" id="fcancel" type="button" style="display:none">Cancelar</button>
         </div>
         <div class="cap" id="iconflict" style="color:var(--urg);font-weight:500"></div>
@@ -424,6 +418,7 @@ nav{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-f
       <button class="btn s" id="mgenbase" type="button">Gerar novos pela base</button>
     </div>
     <div id="pracbox"></div>
+    <div class="row" style="margin-bottom:8px"><div class="tt" style="font-size:16px">Sua base de materiais</div><div class="cap" id="mcount" style="margin-left:auto"></div></div>
     <div id="mlist"></div>
     <details class="card" id="mcard" open><summary class="tt">Adicionar material, link ou anexo</summary>
       <form class="fgrid" id="mform" novalidate>
@@ -519,23 +514,27 @@ function ensureCourse(nm,extra={}){
  return c;
 }
 const save=(strict=false)=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){if(strict)throw e}};
-/* IndexedDB com timeout seguro para arquivos anexados */
+/* IndexedDB seguro para arquivos anexados */
 const matDB=(()=>{let p=null;
- const withTimeout=(prom,ms=800)=>Promise.race([prom,new Promise((_,rej)=>setTimeout(()=>rej(new Error("idb-timeout")),ms))]);
- const open=()=>p||(p=withTimeout(new Promise((res,rej)=>{
-  try{
-   if(!window.indexedDB)return rej(new Error("no-idb"));
-   const req=indexedDB.open("aura-files-v1",1);
-   req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains("files"))db.createObjectStore("files")};
-   req.onsuccess=()=>res(req.result);
-   req.onerror=()=>rej(req.error||new Error("idb-err"));
-   req.onblocked=()=>rej(new Error("idb-blocked"));
-  }catch(e){rej(e)}
- }),900));
+ const withTimeout=(prom,ms=3500)=>Promise.race([prom,new Promise((_,rej)=>setTimeout(()=>rej(new Error("idb-timeout")),ms))]);
+ const open=()=>{
+  if(p)return p;
+  p=withTimeout(new Promise((res,rej)=>{
+   try{
+    if(!window.indexedDB)return rej(new Error("no-idb"));
+    const req=indexedDB.open("aura-files-v1",1);
+    req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains("files"))db.createObjectStore("files")};
+    req.onsuccess=()=>{const db=req.result;db.onversionchange=()=>{db.close();p=null};res(db)};
+    req.onerror=()=>{p=null;rej(req.error||new Error("idb-err"))};
+    req.onblocked=()=>{p=null;rej(new Error("idb-blocked"))};
+   }catch(e){p=null;rej(e)}
+  }),3500).catch(err=>{p=null;throw err});
+  return p;
+ };
  return{
-  async put(id,blobOrFile){const db=await open();return withTimeout(new Promise((res,rej)=>{const tx=db.transaction("files","readwrite");tx.objectStore("files").put(blobOrFile,String(id));tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)}),1200)},
-  async get(id){const db=await open();return withTimeout(new Promise((res,rej)=>{const tx=db.transaction("files","readonly");const r=tx.objectStore("files").get(String(id));r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error)}),900)},
-  async del(id){try{const db=await open();return await withTimeout(new Promise((res,rej)=>{const tx=db.transaction("files","readwrite");tx.objectStore("files").delete(String(id));tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)}),800)}catch(e){}}
+  async put(id,blobOrFile){const db=await open();return withTimeout(new Promise((res,rej)=>{const tx=db.transaction("files","readwrite");tx.objectStore("files").put(blobOrFile,String(id));tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)}),5000)},
+  async get(id){const db=await open();return withTimeout(new Promise((res,rej)=>{const tx=db.transaction("files","readonly");const r=tx.objectStore("files").get(String(id));r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error)}),3000)},
+  async del(id){try{const db=await open();return await withTimeout(new Promise((res,rej)=>{const tx=db.transaction("files","readwrite");tx.objectStore("files").delete(String(id));tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)}),1500)}catch(e){}}
  };
 })();
 
@@ -784,23 +783,50 @@ function getItemConflicts(daysArr,startStr,endStr,ignoreId=null){
  });
  return hits;
 }
+function makeSlotHTML(idx,days=[],start="08:00",end="09:00",removable=false){
+ const checks=dn.map((n,i)=>`<label><input type="checkbox" value="${i}" ${days.includes(i)?"checked":""}>${n}</label>`).join("");
+ return `<div class="fslot" data-slot="${idx}" style="border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--bg);display:grid;gap:8px">
+  <div class="row" style="gap:6px;flex-wrap:wrap">
+   <span class="cap" style="font-weight:700;color:var(--ink)">Horário ${idx+1}</span>
+   <button class="pl" type="button" data-spreset="wd5" style="cursor:pointer;height:24px;font-size:12px">Seg–Sex</button>
+   <button class="pl" type="button" data-spreset="wknd" style="cursor:pointer;height:24px;font-size:12px">Fim de sem.</button>
+   <button class="pl" type="button" data-spreset="none" style="cursor:pointer;height:24px;font-size:12px">Limpar</button>
+   ${removable?`<button type="button" class="del" data-sdel="1" aria-label="Remover horário" title="Remover horário" style="margin-left:auto;min-width:28px;min-height:28px;font-size:18px">×</button>`:""}
+  </div>
+  <div class="dys">${checks}</div>
+  <div class="two"><input class="in sl-s" type="time" value="${start}" aria-label="Início"><input class="in sl-e" type="time" value="${end}" aria-label="Fim"></div>
+ </div>`;
+}
+function readFormSlots(){
+ return [...document.querySelectorAll("#fslots .fslot")].map(el=>({
+  days:[...el.querySelectorAll('input[type="checkbox"]:checked')].map(cb=>+cb.value).sort((a,b)=>a-b),
+  start:el.querySelector(".sl-s").value,
+  end:el.querySelector(".sl-e").value
+ }));
+}
+function renderFormSlots(slots){
+ const box=$("fslots");if(!box)return;
+ const list=(slots&&slots.length)?slots:[{days:[],start:"08:00",end:"09:00"}];
+ box.innerHTML=list.map((sl,i)=>makeSlotHTML(i,sl.days||[],sl.start||"08:00",sl.end||"09:00",list.length>1)).join("");
+}
 function updateFormConflictPreview(){
  const el=document.getElementById("iconflict");if(!el)return;
- const ds=[...document.querySelectorAll("#fdays input:checked")].map(x=>+x.value);
- const s=document.getElementById("fs").value,en=document.getElementById("fe").value;
- const hits=getItemConflicts(ds,s,en,editItemId);
- el.textContent=hits.length?"Atenção: conflito com "+hits.map(h=>`"${h.item.title}" (${h.days.map(d=>dn[d]).join(", ")} · ${h.item.start}–${h.item.end})`).join("; "):"";
+ const slots=readFormSlots(),allHits=[];
+ slots.forEach((sl,idx)=>{
+  const hits=getItemConflicts(sl.days,sl.start,sl.end,editItemId);
+  hits.forEach(h=>allHits.push(`${slots.length>1?`[Horário ${idx+1}] `:""}"${h.item.title}" (${h.days.map(d=>dn[d]).join(", ")} · ${h.item.start}–${h.item.end})`));
+ });
+ el.textContent=allHits.length?"Atenção: conflito com "+allHits.join("; "):"";
 }
 function resetItemForm(){
  editItemId=null;
  document.getElementById("fsum").textContent="Adicionar compromisso";
  document.getElementById("addi").textContent="Adicionar";
  document.getElementById("fcancel").style.display="none";
+ const addSlotBtn=$("faddslot");if(addSlotBtn)addSlotBtn.style.display="inline-block";
  document.getElementById("ftype").value="aula";
  document.getElementById("ftitle").value="";
- document.getElementById("fs").value="08:00";
- document.getElementById("fe").value="09:00";
- document.querySelectorAll("#fdays input").forEach(cb=>cb.checked=false);
+ renderFormSlots([{days:[],start:"08:00",end:"09:00"}]);
  const ic=document.getElementById("iconflict");if(ic)ic.textContent="";
 }
 function startEditItem(id){
@@ -809,11 +835,10 @@ function startEditItem(id){
  document.getElementById("fsum").textContent="Editar compromisso";
  document.getElementById("addi").textContent="Salvar alterações";
  document.getElementById("fcancel").style.display="inline-block";
+ const addSlotBtn=$("faddslot");if(addSlotBtn)addSlotBtn.style.display="none";
  document.getElementById("ftype").value=item.type;
  document.getElementById("ftitle").value=item.title;
- document.getElementById("fs").value=item.start;
- document.getElementById("fe").value=item.end;
- document.querySelectorAll("#fdays input").forEach(cb=>cb.checked=item.days.includes(+cb.value));
+ renderFormSlots([{days:item.days||[],start:item.start||"08:00",end:item.end||"09:00"}]);
  document.getElementById("imsg").textContent="";updateFormConflictPreview();
  const fc=document.getElementById("fcard");
  fc.open=true;
@@ -833,35 +858,58 @@ function rotina(){const P=plan(),sel=Math.min(S.sel||0,6),d=P.days[sel];
  document.getElementById("rtasks").innerHTML=S.tasks.slice().sort((a,b)=>a.due<b.due?-1:1).map(t=>{const nota=t.grade!=null?` · nota ${t.grade}/${t.w}`:` · ${t.w}%`;return `<div class="card tl" style="margin-bottom:8px"><i class="dot" style="background:var(--urg)"></i><span style="flex:1">${esc(t.t)}<br><span class="cap">${esc(t.s)} · ${t.k==="prova"?"Prova":"Atividade"} · ${fd(t.due)} · ${fh(t.e/60)}${nota}</span></span><button class="del" data-dt="${t.id}" aria-label="Remover">×</button></div>`}).join("");
  document.getElementById("flim").value=S.limit}
 function renderAll(){hoje();agenda(curV);carga();rotina();renderTurmas();mats();renderCourses()}
-document.getElementById("fdays").innerHTML=dn.map((n,i)=>`<label><input type="checkbox" value="${i}">${n}</label>`).join("");
+renderFormSlots([{days:[],start:"08:00",end:"09:00"}]);
 document.getElementById("ftype").innerHTML=Object.keys(TY).map(k=>`<option value="${k}">${TY[k][0]}</option>`).join("");
-document.getElementById("rotbox").addEventListener("click",e=>{const t=e.target,c=t.closest("[data-d]"),eb=t.closest("[data-edit]"),db=t.closest("[data-del]"),dtb=t.closest("[data-dt]"),tb=t.closest("[data-tog]"),pr=t.closest("[data-preset]");
+document.getElementById("rotbox").addEventListener("click",e=>{const t=e.target,c=t.closest("[data-d]"),eb=t.closest("[data-edit]"),db=t.closest("[data-del]"),dtb=t.closest("[data-dt]"),tb=t.closest("[data-tog]"),spr=t.closest("[data-spreset]"),sdel=t.closest("[data-sdel]");
  if(c){S.sel=+c.dataset.d;save();rotina();return}
- if(pr){const map={wd5:[0,1,2,3,4],wknd:[5,6],all:[0,1,2,3,4,5,6],none:[]}[pr.dataset.preset]||[];document.querySelectorAll("#fdays input").forEach(cb=>cb.checked=map.includes(+cb.value));updateFormConflictPreview();return}
+ if(spr){
+  const slotEl=spr.closest(".fslot");
+  const map={wd5:[0,1,2,3,4],wknd:[5,6],all:[0,1,2,3,4,5,6],none:[]}[spr.dataset.spreset]||[];
+  slotEl.querySelectorAll('input[type="checkbox"]').forEach(cb=>cb.checked=map.includes(+cb.value));
+  updateFormConflictPreview();return;
+ }
+ if(sdel){
+  const cur=readFormSlots();
+  const idx=+sdel.closest(".fslot").dataset.slot;
+  cur.splice(idx,1);
+  renderFormSlots(cur);
+  updateFormConflictPreview();return;
+ }
+ if(t.id==="faddslot"){
+  const cur=readFormSlots();
+  cur.push({days:[],start:"14:00",end:"16:00"});
+  renderFormSlots(cur);
+  updateFormConflictPreview();return;
+ }
  if(t.id==="fnewbtn"){resetItemForm();document.getElementById("imsg").textContent="";const fc=document.getElementById("fcard");fc.open=true;fc.scrollIntoView({behavior:"smooth",block:"center"});document.getElementById("ftitle").focus();return}
  if(tb){const it=S.items.find(x=>x.id==tb.dataset.tog);if(it){it.off=!it.off;save();renderAll()}return}
  if(eb){startEditItem(eb.dataset.edit);return}
  if(db){if(editItemId==db.dataset.del)resetItemForm();S.items=S.items.filter(x=>x.id!=db.dataset.del);save();renderAll();return}
  if(dtb){S.tasks=S.tasks.filter(x=>x.id!=dtb.dataset.dt);save();renderAll();return}
  if(t.id==="fcancel"){resetItemForm();document.getElementById("imsg").textContent="";rotina();return}
- if(t.id==="addi"){const ds=[...document.querySelectorAll("#fdays input:checked")].map(x=>+x.value).sort((a,b)=>a-b),s=document.getElementById("fs").value,en=document.getElementById("fe").value,ti=document.getElementById("ftitle").value.trim(),tp=document.getElementById("ftype").value;
-  if(!ds.length||!s||!en||mins(en)<=mins(s)){document.getElementById("imsg").textContent="Escolha os dias e um horário de fim depois do início.";return}
+ if(t.id==="addi"){
+  const slots=readFormSlots(),ti=document.getElementById("ftitle").value.trim(),tp=document.getElementById("ftype").value;
+  if(!slots.length||slots.some(sl=>!sl.days.length||!sl.start||!sl.end||mins(sl.end)<=mins(sl.start))){
+   document.getElementById("imsg").textContent="Em cada horário, selecione ao menos um dia e um horário de fim depois do início.";return;
+  }
   if(editItemId!=null){
-   const item=S.items.find(x=>x.id==editItemId);
-   if(item){item.type=tp;item.title=ti||TY[tp][0];item.days=ds;item.start=s;item.end=en;}
+   const item=S.items.find(x=>x.id==editItemId),sl=slots[0];
+   if(item){item.type=tp;item.title=ti||TY[tp][0];item.days=sl.days;item.start=sl.start;item.end=sl.end;}
    resetItemForm();
    document.getElementById("imsg").textContent="Compromisso atualizado.";
   }else{
-   S.items.push({id:Date.now(),type:tp,title:ti||TY[tp][0],days:ds,start:s,end:en});
+   const baseId=Date.now();
+   slots.forEach((sl,i)=>S.items.push({id:baseId+i,type:tp,title:ti||TY[tp][0],days:sl.days,start:sl.start,end:sl.end}));
    resetItemForm();
-   document.getElementById("imsg").textContent="Compromisso adicionado.";
+   document.getElementById("imsg").textContent=slots.length>1?`${slots.length} horários adicionados para "${ti||TY[tp][0]}".`:"Compromisso adicionado.";
   }
-  save();renderAll();return}
+  save();renderAll();return;
+ }
  if(t.id==="addt"){const ti=document.getElementById("tt1").value.trim(),du=document.getElementById("td").value;
   if(!ti||!du){document.getElementById("tmsg").textContent="Informe o nome e a data.";return}
   S.tasks.push({id:Date.now(),t:ti,s:document.getElementById("ts").value.trim()||"Sem disciplina",due:du,e:+document.getElementById("te").value||60,w:+document.getElementById("tw").value||10,k:document.getElementById("tk").value});document.getElementById("tmsg").textContent="Avaliação adicionada.";save();renderAll()}});
 document.getElementById("flim").addEventListener("change",e=>{S.limit=Math.min(16,Math.max(4,+e.target.value||10));save();renderAll()});
-["fdays","fs","fe"].forEach(id=>document.getElementById(id).addEventListener("change",updateFormConflictPreview));
+document.getElementById("fslots").addEventListener("change",updateFormConflictPreview);
 
 /* Importação (Google Agenda .ics ou planilha .csv) */
 function parseICS(txt){const L=txt.replace(/\r?\n[ \t]/g,"").split(/\r?\n/);let cal="",ev=null;const out=[];
@@ -1107,45 +1155,77 @@ $("s-turmas").addEventListener("change",e=>{
 /* Materiais */
 const MK={conteudo:["Conteúdo","var(--c-fac)"],exercicio:["Exercício","var(--terra)"],resumo:["Resumo","var(--c-tra)"],link:["Link","var(--sage)"],anexo:["Anexo","var(--g)"]};
 if(!Array.isArray(S.mats))S.mats=[];
+S.mats=S.mats.filter(m=>m&&typeof m==="object").map((m,idx)=>({id:m.id||Date.now()+idx,k:MK[m.k]?m.k:"conteudo",s:String(m.s||"Geral").trim()||"Geral",t:String(m.t||"Material sem título"),b:String(m.b||""),url:String(m.url||""),file:m.file||null,a:m.a!=null?String(m.a):undefined,st:m.st||undefined}));
 let mSub="Todas",mQ="",prac=null,pendingFile=null;
-const blobCache=new Map();
+const blobCache=new Map(),hydratingIds=new Set(),missingFileIds=new Set();
 const normUrl=u=>{const s=String(u||"").trim();if(!s)return"";return /^https?:\/\//i.test(s)?s:"https://"+s};
 const fmtBytes=n=>!n?"":n<1024?n+" B":n<1048576?Math.round(n/1024)+" KB":(n/1048576).toFixed(1)+" MB";
 const fileExt=nm=>{const p=String(nm||"").split(".");return p.length>1?p.pop().toUpperCase().slice(0,5):"ARQ"};
-function allSubjects(){return [...new Set([...(S.courses||[]).map(courseName),...S.tasks.map(t=>t.s),...S.mats.map(m=>m.s)].filter(s=>s&&s!=="Sem disciplina"&&s!=="Classroom"))]}
+const normSubj=s=>String(s||"").trim().toLowerCase();
+function allSubjects(){
+ const seen=new Set(),out=[];
+ [...(S.courses||[]).map(courseName),...S.tasks.map(t=>t.s),...S.mats.map(m=>m.s)].forEach(raw=>{
+  const clean=String(raw||"").trim();
+  if(!clean||clean==="Sem disciplina"||clean==="Classroom")return;
+  const key=clean.toLowerCase();
+  if(!seen.has(key)){seen.add(key);out.push(clean)}
+ });
+ return out;
+}
 function hydrateMatFiles(){
  S.mats.forEach(m=>{
-  if(!m.file||m.file.data||blobCache.has(String(m.id)))return;
+  const idStr=String(m.id);
+  if(!m.file||m.file.data||blobCache.has(idStr)||hydratingIds.has(idStr)||missingFileIds.has(idStr))return;
+  hydratingIds.add(idStr);
   matDB.get(m.id).then(rec=>{
-   if(!rec)return;
+   hydratingIds.delete(idStr);
+   if(!rec){missingFileIds.add(idStr);mats();return}
    const url=URL.createObjectURL(rec);
-   blobCache.set(String(m.id),url);
+   blobCache.set(idStr,url);
    mats();
-  }).catch(()=>{});
+  }).catch(()=>{
+   hydratingIds.delete(idStr);
+   missingFileIds.add(idStr);
+   mats();
+  });
  });
 }
 function mats(){
  const listEl=$("mlist");if(!listEl)return;
- const subList=allSubjects(),subs=["Todas",...subList];if(!subs.includes(mSub))mSub="Todas";
- $("mchips").innerHTML=subs.map(s=>`<button type="button" class="${s===mSub?"on":""}" data-s="${esc(s)}">${esc(s)}</button>`).join("");
+ S.mats=Array.isArray(S.mats)?S.mats:[];
+ const subList=allSubjects(),subs=["Todas",...subList];
+ const matchedSub=subs.find(s=>normSubj(s)===normSubj(mSub));
+ mSub=matchedSub||"Todas";
+ $("mchips").innerHTML=subs.map(s=>`<button type="button" class="${normSubj(s)===normSubj(mSub)?"on":""}" data-s="${esc(s)}">${esc(s)}</button>`).join("");
  const dlEl=$("msubjlist");if(dlEl)dlEl.innerHTML=subList.map(s=>`<option value="${esc(s)}">`).join("");
  if(typeof syncFocoSubs==="function")syncFocoSubs();
- const L=S.mats.filter(m=>(mSub==="Todas"||m.s===mSub)&&(!mQ||(String(m.t||"")+String(m.b||"")+String(m.s||"")+(m.url||"")+(m.file&&m.file.name||"")).toLowerCase().includes(mQ)));
- listEl.innerHTML=L.map(m=>{
+ const L=S.mats.filter(m=>{
+  const subOk=mSub==="Todas"||normSubj(m.s)===normSubj(mSub);
+  if(!subOk)return false;
+  if(!mQ)return true;
+  const hay=(String(m.t||"")+" "+String(m.b||"")+" "+String(m.s||"")+" "+(m.url||"")+" "+(m.file&&m.file.name||"")).toLowerCase();
+  return hay.includes(mQ);
+ });
+ const cntEl=$("mcount");
+ if(cntEl)cntEl.textContent=S.mats.length?`${L.length} de ${S.mats.length} ${S.mats.length>1?"itens na base":"item na base"}`:"Base vazia";
+ listEl.innerHTML=L.slice().reverse().map(m=>{
   const K=MK[m.k]||MK.conteudo;
   const rawUrl=m.url||(m.k==="link"&&/^(https?:\/\/|www\.)/i.test((m.b||"").trim())?m.b.trim():"");
   const cleanUrl=normUrl(rawUrl);
   const bodyTxt=(m.b&&cleanUrl&&normUrl(m.b.trim())===cleanUrl)?"":(m.b||"");
   const linkCard=cleanUrl?`<a class="mat-att" href="${esc(cleanUrl)}" target="_blank" rel="noopener noreferrer"><span class="mat-att-ic">LINK</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:500">${esc(cleanUrl)}</span><span class="cap">Abrir ↗</span></a>`:"";
-  const fHref=m.file?(m.file.data||blobCache.get(String(m.id))||""):"";
+  const idStr=String(m.id);
+  const fHref=m.file?(m.file.data||blobCache.get(idStr)||""):"";
+  const isMissing=m.file&&!fHref&&missingFileIds.has(idStr);
   const isImg=m.file&&fHref&&/^image\//i.test(m.file.type||"");
+  const statusTxt=fHref?"pronto para visualizar":isMissing?"anexe novamente para visualizar":"carregando anexo...";
   const fileCard=m.file?`
    ${isImg?`<img src="${fHref}" data-mview="${m.id}" alt="${esc(m.file.name)}" title="Toque para ampliar" style="width:100%;max-height:190px;object-fit:cover;border-radius:12px;margin-top:10px;border:1px solid var(--line);cursor:pointer">`:""}
    <div class="mat-att" style="flex-wrap:wrap">
     <span class="mat-att-ic">${esc(fileExt(m.file.name))}</span>
     <div style="flex:1;min-width:120px;cursor:pointer" data-mview="${m.id}">
      <span style="display:block;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.file.name)}</span>
-     <span class="cap">${fmtBytes(m.file.size)} · ${fHref?"pronto para visualizar":"carregando anexo..."}</span>
+     <span class="cap">${fmtBytes(m.file.size)} · ${statusTxt}</span>
     </div>
     <div class="row" style="gap:6px;margin-left:auto">
      <button type="button" class="pl" data-mview="${m.id}" style="cursor:pointer;color:var(--g);border-color:var(--sage);font-weight:700">Visualizar</button>
@@ -1153,7 +1233,7 @@ function mats(){
     </div>
    </div>`:"";
   const stOk=(m.st&&m.st.ok)||0,stN=(m.st&&m.st.n)||0;
-  return `<div class="card"><div class="row"><span class="pl"><i class="dot" style="background:${K[1]}"></i>${K[0]}</span><span class="cap">${esc(m.s)}</span><button type="button" class="del" data-mdel="${m.id}" aria-label="Remover" style="margin-left:auto">×</button></div><div class="tt" style="margin:6px 0 4px">${esc(m.t)}</div>${bodyTxt?`<div class="pre">${esc(bodyTxt)}</div>`:""}${linkCard}${fileCard}${m.k==="exercicio"?`<details><summary class="cap" style="margin-top:8px">Ver resposta · acertos ${stOk}/${stN}</summary><div class="pre ans">${esc(m.a||"Sem gabarito cadastrado.")}</div></details>`:""}</div>`}).join("")||'<div class="cap" style="grid-column:1/-1">Nenhum material aqui ainda. Adicione conteúdos, links ou anexos abaixo.</div>';
+  return `<div class="card"><div class="row"><span class="pl"><i class="dot" style="background:${K[1]}"></i>${K[0]}</span><span class="cap">${esc(m.s)}</span><button type="button" class="del" data-mdel="${m.id}" aria-label="Remover" style="margin-left:auto">×</button></div><div class="tt" style="margin:6px 0 4px">${esc(m.t)}</div>${bodyTxt?`<div class="pre">${esc(bodyTxt)}</div>`:""}${linkCard}${fileCard}${m.k==="exercicio"?`<details><summary class="cap" style="margin-top:8px">Ver resposta · acertos ${stOk}/${stN}</summary><div class="pre ans">${esc(m.a||"Sem gabarito cadastrado.")}</div></details>`:""}</div>`}).join("")||`<div class="card cap" style="grid-column:1/-1">${S.mats.length?"Nenhum material corresponde ao filtro ou busca atual. Clique em <b>Todas</b> acima para ver toda a base.":"Nenhum material cadastrado ainda. Use o formulário abaixo para adicionar conteúdos, links ou anexos."}</div>`;
  hydrateMatFiles();
  drawPrac()}
 
@@ -1243,10 +1323,10 @@ async function saveNewMaterial(){
 
  ["mt","mb","ma","murl"].forEach(i=>$(i).value="");
  clearPendingFile();
- if(mSub!=="Todas"&&mSub.toLowerCase()!==subj.toLowerCase())mSub=subj;
+ mSub="Todas";
  if(mQ){mQ="";$("mq").value=""}
  msgEl.style.color="var(--g)";
- msgEl.textContent="Material adicionado à base com sucesso!";
+ msgEl.textContent=`Material "${ti}" adicionado à base (${S.mats.length} no total)!`;
  mats();
  $("mlist").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
@@ -1254,7 +1334,7 @@ async function saveNewMaterial(){
 $("mform").addEventListener("submit",e=>{e.preventDefault();saveNewMaterial()});
 
 function buildPracticeFromBase(){
- const pool=S.mats.filter(m=>mSub==="Todas"||m.s===mSub);
+ const pool=S.mats.filter(m=>mSub==="Todas"||normSubj(m.s)===normSubj(mSub));
  if(!pool.length){
   $("mmsg").style.color="var(--urg)";
   $("mmsg").textContent="Adicione conteúdos, resumos, anexos ou exercícios nesta disciplina primeiro para gerar questões pela base.";
@@ -1398,7 +1478,7 @@ $("s-materiais").addEventListener("click",e=>{
   drawPrac();return;
  }
  if(b.id==="mprac"){
-  const q=S.mats.filter(m=>m.k==="exercicio"&&(mSub==="Todas"||m.s===mSub)).map(x=>{if(!x.st)x.st={ok:0,n:0};return x}).sort((x,y)=>x.st.ok/(x.st.n||1)-y.st.ok/(y.st.n||1));
+  const q=S.mats.filter(m=>m.k==="exercicio"&&(mSub==="Todas"||normSubj(m.s)===normSubj(mSub))).map(x=>{if(!x.st)x.st={ok:0,n:0};return x}).sort((x,y)=>x.st.ok/(x.st.n||1)-y.st.ok/(y.st.n||1));
   if(!q.length){
    buildPracticeFromBase();
    return;
