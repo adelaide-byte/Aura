@@ -1226,8 +1226,7 @@ function buildPracticeFromBase(){
  const notes=pool.filter(m=>m.k!=="exercicio");
  notes.forEach((item,idx)=>{
   const txt=(item.b||"").trim();
-  const sentences=txt.split(/[.!?
-]+/).map(s=>s.trim()).filter(s=>s.length>=18);
+  const sentences=txt.split(/[.!?\n]+/).map(s=>s.trim()).filter(s=>s.length>=18);
   if(sentences.length){
    const keyLine=sentences[0];
    const words=keyLine.split(/\s+/);
