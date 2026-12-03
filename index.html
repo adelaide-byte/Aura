@@ -451,6 +451,20 @@ nav{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-f
       <button class="btn" id="ggo" type="button">Gerar 3 exercícios</button><div class="cap" id="gmsg"></div></div></details>
   </section>
 
+  <div id="matviewer" style="display:none;position:fixed;inset:0;z-index:250;background:rgba(38,32,28,.72);backdrop-filter:blur(6px);padding:16px;align-items:center;justify-content:center">
+ <div class="card" style="width:100%;max-width:860px;max-height:90vh;display:flex;flex-direction:column;margin:0;padding:16px;gap:12px">
+  <div class="row" style="gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px">
+   <span class="mat-att-ic" id="mv-ext">ARQ</span>
+   <div style="flex:1;min-width:0">
+    <div class="tt" id="mv-title" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Arquivo</div>
+    <div class="cap" id="mv-sub"></div>
+   </div>
+   <a class="btn s" id="mv-dl" href="#" download style="display:inline-flex;align-items:center;height:38px;padding:0 14px;font-size:14px;text-decoration:none">Baixar ↓</a>
+   <button type="button" class="del" id="mv-close" aria-label="Fechar visualização">×</button>
+  </div>
+  <div id="mv-body" style="flex:1;min-height:240px;overflow:auto;display:grid;place-items:center;background:var(--bg);border-radius:14px;border:1px solid var(--line);padding:10px"></div>
+ </div>
+</div>
   <nav id="nav"></nav>
 </main>
 
@@ -1355,9 +1369,9 @@ async function openMatViewer(mid){
   </div>`;
  }
 }
-$("mv-close").addEventListener("click",()=>{$("matviewer").style.display="none";$("mv-body").innerHTML=""});
-$("matviewer").addEventListener("click",e=>{if(e.target.id==="matviewer"){$("matviewer").style.display="none";$("mv-body").innerHTML=""}});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("matviewer").style.display==="flex"){$("matviewer").style.display="none";$("mv-body").innerHTML=""}});
+if($("mv-close"))$("mv-close").addEventListener("click",()=>{$("matviewer").style.display="none";$("mv-body").innerHTML=""});
+if($("matviewer"))$("matviewer").addEventListener("click",e=>{if(e.target.id==="matviewer"){$("matviewer").style.display="none";$("mv-body").innerHTML=""}});
+document.addEventListener("keydown",e=>{const mv=$("matviewer");if(e.key==="Escape"&&mv&&mv.style.display==="flex"){mv.style.display="none";$("mv-body").innerHTML=""}});
 
 $("s-materiais").addEventListener("click",e=>{
  const viewTarget=e.target.closest("[data-mview]");
@@ -1572,19 +1586,5 @@ paint();
 document.querySelector(".sw").onclick=e=>e.currentTarget.classList.toggle("on");
 </script>
 <div class="ag-tip" id="agtip" role="tooltip"></div>
-<div id="matviewer" style="display:none;position:fixed;inset:0;z-index:250;background:rgba(38,32,28,.72);backdrop-filter:blur(6px);padding:16px;align-items:center;justify-content:center">
- <div class="card" style="width:100%;max-width:860px;max-height:90vh;display:flex;flex-direction:column;margin:0;padding:16px;gap:12px">
-  <div class="row" style="gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px">
-   <span class="mat-att-ic" id="mv-ext">ARQ</span>
-   <div style="flex:1;min-width:0">
-    <div class="tt" id="mv-title" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Arquivo</div>
-    <div class="cap" id="mv-sub"></div>
-   </div>
-   <a class="btn s" id="mv-dl" href="#" download style="display:inline-flex;align-items:center;height:38px;padding:0 14px;font-size:14px;text-decoration:none">Baixar ↓</a>
-   <button type="button" class="del" id="mv-close" aria-label="Fechar visualização">×</button>
-  </div>
-  <div id="mv-body" style="flex:1;min-height:240px;overflow:auto;display:grid;place-items:center;background:var(--bg);border-radius:14px;border:1px solid var(--line);padding:10px"></div>
- </div>
-</div>
 </body>
 </html>
