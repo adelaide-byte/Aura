@@ -23,8 +23,6 @@ No Perfil, é possível importar um arquivo .ics (exportado do Google Agenda) ou
 
 título; disciplina; AAAA-MM-DD; minutos de estudo; peso (%)
 
-A conexão direta com o Google Classroom (login com Google e leitura da API) ainda não está implementada. Ela exige um ID de cliente OAuth e um endereço de hospedagem cadastrado no Google Cloud.
-
 Dados e privacidade
 
 Tudo fica salvo apenas no navegador de quem usa (localStorage). Nenhuma informação é enviada a servidores.
