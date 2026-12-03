@@ -400,6 +400,7 @@ document.getElementById("nav").addEventListener("click",e=>{const b=e.target.clo
 
 /* Dados */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
 const LS="assistente-v5",dn=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
 const TY={aula:["Aula","f","Aula"],estagio:["Estágio ou trabalho","t","Estág."],desloc:["Deslocamento","x","Trajeto"],lazer:["Lazer","l","Lazer"],familia:["Família","m","Família"],descanso:["Descanso","d","Desc."]};
 const col={f:"var(--c-fac)",t:"var(--c-tra)",l:"var(--c-laz)",m:"var(--c-fam)",d:"var(--c-des)",x:"var(--mute)"};
@@ -823,7 +824,6 @@ $("s-turmas").addEventListener("change",e=>{
 const MK={conteudo:["Conteúdo","var(--c-fac)"],exercicio:["Exercício","var(--terra)"],resumo:["Resumo","var(--c-tra)"],link:["Link","var(--sage)"]};
 if(!S.mats)S.mats=[];
 let mSub="Todas",mQ="",prac=null;
-const $=id=>document.getElementById(id);
 function allSubjects(){return [...new Set([...(S.courses||[]).map(courseName),...S.tasks.map(t=>t.s),...S.mats.map(m=>m.s)].filter(s=>s&&s!=="Sem disciplina"&&s!=="Classroom"))]}
 function mats(){const subs=["Todas",...allSubjects()];if(!subs.includes(mSub))mSub="Todas";
  $("mchips").innerHTML=subs.map(s=>`<button class="${s===mSub?"on":""}" data-s="${esc(s)}">${esc(s)}</button>`).join("");
