@@ -150,8 +150,8 @@ body{display:block;padding:0;background-attachment:fixed}
 .screen{min-height:0;padding:28px max(clamp(18px,4vw,56px),calc((100% - 960px)/2)) 32px;animation:aurain .25s ease}
 @keyframes aurain{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.screen{animation:none}}
-#tasks,#mlist,#ritems,#rtasks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px;align-items:start}
-#tasks .card,#mlist .card,#ritems .card,#rtasks .card{margin:0!important}
+#tasks,#mlist,#ritems,#rtasks,#turmaslist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;align-items:start}
+#tasks .card,#mlist .card,#ritems .card,#rtasks .card,#turmaslist .card{margin:0!important}
 nav{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .wm{font:600 52px/1 Fraunces,Georgia,serif;color:var(--g);letter-spacing:-.02em}
 @media(min-width:900px){
@@ -187,6 +187,7 @@ nav{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-f
 <symbol id="foco" viewBox="0 0 24 24"><circle class="d" cx="12" cy="13" r="8"/><circle cx="12" cy="13" r="8"/><path d="M12 8.5V13l3 2M9.5 2.5h5"/></symbol>
 <symbol id="perfil" viewBox="0 0 24 24"><circle class="d" cx="12" cy="8" r="4"/><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.6-3.6 3.8-5.5 7.5-5.5s6.9 1.9 7.5 5.5"/></symbol>
 <symbol id="rotina" viewBox="0 0 24 24"><rect class="d" x="4" y="4" width="16" height="16" rx="5"/><rect x="4" y="4" width="16" height="16" rx="5"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h3.5"/></symbol>
+<symbol id="turmas" viewBox="0 0 24 24"><path class="d" d="M3 9l9-4 9 4-9 4z"/><path d="M3 9l9-4 9 4-9 4zM6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5M21 9v6"/></symbol>
 <symbol id="materiais" viewBox="0 0 24 24"><rect class="d" x="4" y="4" width="5" height="16" rx="1.5"/><rect x="4" y="4" width="5" height="16" rx="1.5"/><rect class="d" x="10.5" y="4" width="5" height="16" rx="1.5"/><rect x="10.5" y="4" width="5" height="16" rx="1.5"/><path d="M17.2 5.6l3 .8-3.4 13.6-3-.8z"/></symbol>
 <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke-width="2.5"/></symbol>
 <symbol id="urgente" viewBox="0 0 24 24"><path class="d" d="M12 3l9.5 17h-19z"/><path d="M12 3l9.5 17h-19zM12 10v4.5M12 17.5v.01"/></symbol>
@@ -248,6 +249,7 @@ nav{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-f
           <button class="btn" id="addi" style="flex:1">Adicionar</button>
           <button class="btn s" id="fcancel" type="button" style="display:none">Cancelar</button>
         </div>
+        <div class="cap" id="iconflict" style="color:var(--urg);font-weight:500"></div>
         <div class="cap" id="imsg"></div>
       </div></details>
     <div class="tt" style="margin:16px 0 8px">Provas e atividades</div>
@@ -262,6 +264,38 @@ nav{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-f
     <div class="card row"><div><div class="tt">Limite diário</div><div class="cap">Horas de compromisso e estudo por dia</div></div><input class="in" type="number" id="flim" min="4" max="16" style="width:80px;margin-left:auto"></div></div>
     <p class="cap" id="agendahint">Blocos com contorno tracejado são estudos distribuídos automaticamente.</p>
     <button class="fab" aria-label="Adicionar compromisso"><svg class="i"><use href="#plus"/></svg></button>
+  </section>
+
+
+  <section class="screen" id="s-turmas">
+    <div class="row" style="align-items:flex-end;margin-bottom:4px">
+      <div><h1>Turmas e Notas</h1><p class="sub" style="margin-bottom:0">Disciplinas matriculadas, avaliações e desempenho</p></div>
+      <button class="btn" id="tnewbtn" type="button" style="margin-left:auto;height:40px;padding:0 14px;font-size:14px">+ Turma</button>
+    </div>
+    <div class="stats" id="tstats" style="margin:14px 0"></div>
+    <details class="card" id="tcard" style="margin-bottom:14px"><summary class="tt" id="tsum">Cadastrar turma matriculada</summary>
+      <div class="fgrid">
+        <input class="in" id="cname" placeholder="Nome da disciplina (ex.: Cálculo II)">
+        <div class="two">
+          <input class="in" id="cprof" placeholder="Professor(a) (opcional)">
+          <input class="in" id="croom" placeholder="Código / Sala (opcional)">
+        </div>
+        <div class="two">
+          <div><label class="cap" for="cmax">Nota máxima total</label><input class="in" type="number" id="cmax" value="100" min="1" step="0.5"></div>
+          <div><label class="cap" for="cmin">Meta para aprovação (%)</label><input class="in" type="number" id="cmin" value="60" min="1" max="100"></div>
+        </div>
+        <select class="in" id="cstatus" aria-label="Status da turma">
+          <option value="cursando">Cursando</option>
+          <option value="concluida">Concluída</option>
+        </select>
+        <div class="row" style="gap:8px">
+          <button class="btn" id="csave" type="button" style="flex:1">Salvar turma</button>
+          <button class="btn s" id="ccancel" type="button" style="display:none">Cancelar</button>
+        </div>
+        <div class="cap" id="cmsg"></div>
+      </div>
+    </details>
+    <div id="turmaslist"></div>
   </section>
 
   <section class="screen" id="s-carga">
@@ -357,7 +391,7 @@ const GSCOPE="openid email profile https://www.googleapis.com/auth/classroom.cou
 const GOOGLE_OK=/^[0-9]+-[\w-]+\.apps\.googleusercontent\.com$/.test(GOOGLE_CLIENT_ID);
 /* ================================== */
 const ico=(n,c="")=>`<svg class="i ${c}"><use href="#${n}"/></svg>`;
-const tabs=[["hoje","Hoje"],["agenda","Agenda"],["materiais","Materiais"],["carga","Carga"],["foco","Foco"],["perfil","Perfil"]];
+const tabs=[["hoje","Hoje"],["agenda","Agenda"],["turmas","Turmas"],["materiais","Materiais"],["carga","Carga"],["foco","Foco"],["perfil","Perfil"]];
 document.getElementById("nav").innerHTML=tabs.map(([k,l],i)=>`<button data-k="${k}" class="${i?"":"on"}"><span class="pill">${ico(k)}</span>${l}</button>`).join("");
 document.getElementById("iconset").innerHTML=[...tabs,["urgente","Urgente"],["atencao","Atenção"],["tranquilo","Tranquilo"]].map(([k,l])=>`<div class="ic">${ico(k)}<span>${l.length?l:k}</span></div>`).join("");
 document.getElementById("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
@@ -366,7 +400,7 @@ document.getElementById("nav").addEventListener("click",e=>{const b=e.target.clo
 
 /* Dados */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const LS="assistente-v2",dn=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
+const LS="assistente-v5",dn=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
 const TY={aula:["Aula","f","Aula"],estagio:["Estágio ou trabalho","t","Estág."],desloc:["Deslocamento","x","Trajeto"],lazer:["Lazer","l","Lazer"],familia:["Família","m","Família"],descanso:["Descanso","d","Desc."]};
 const col={f:"var(--c-fac)",t:"var(--c-tra)",l:"var(--c-laz)",m:"var(--c-fam)",d:"var(--c-des)",x:"var(--mute)"};
 const LOAD=["aula","estagio","desloc","familia"];
@@ -380,21 +414,23 @@ const dl=t=>Math.round((new Date(t.due+"T00:00")-addD(0))/864e5);
 const lv=t=>{const n=dl(t);return n<=1?"u":n<=3?"a":"o"};
 const dlab=t=>{const n=dl(t);return n<0?"atrasada":n===0?"vence hoje":n===1?"vence amanhã":"em "+n+" dias"};
 const wd5=[0,1,2,3,4];
-let S=null,curV="w",editItemId=null;
+let S=null,curV="w",editItemId=null,editCourseId=null;
 try{S=JSON.parse(localStorage.getItem(LS))}catch(e){}
-if(!S)S={limit:10,sel:0,items:[
- {id:1,type:"desloc",title:"Ida para a faculdade",days:wd5,start:"07:30",end:"08:00"},
- {id:2,type:"aula",title:"Aulas",days:wd5,start:"08:00",end:"12:00"},
- {id:3,type:"estagio",title:"Estágio",days:wd5,start:"14:00",end:"17:00"},
- {id:4,type:"desloc",title:"Volta para casa",days:wd5,start:"17:00",end:"17:30"},
- {id:5,type:"familia",title:"Almoço em família",days:[5,6],start:"12:00",end:"14:00"},
- {id:6,type:"lazer",title:"Tempo livre",days:[4,5],start:"19:30",end:"22:00"},
- {id:7,type:"descanso",title:"Descanso",days:[0,1,2,3,4,5,6],start:"22:00",end:"23:00"}],
- tasks:[
- {id:1,t:"Lista de exercícios",s:"Cálculo II",due:ymd(addD(1)),e:90,w:30,k:"atividade",demo:1},
- {id:2,t:"Prova 1",s:"Estatística",due:ymd(addD(3)),e:240,w:30,k:"prova",demo:1},
- {id:3,t:"Resumo do capítulo 4",s:"Contabilidade",due:ymd(addD(3)),e:90,w:15,k:"atividade",demo:1},
- {id:4,t:"Leitura do artigo",s:"Administração II",due:ymd(addD(6)),e:45,w:10,k:"atividade",demo:1}]};
+if(!S)S={limit:10,sel:0,items:[],tasks:[],courses:[],mats:[],logm:{}};
+S.items=(S.items||[]).map(x=>({...x,days:[...new Set((x.days||[]).map(Number))].filter(d=>d>=0&&d<=6).sort((a,b)=>a-b)}));
+S.courses=(S.courses||[]).map((c,i)=>typeof c==="string"?{id:Date.now()+i,name:c,prof:"",room:"",minGrade:60,maxGrade:100,status:"cursando"}:{minGrade:60,maxGrade:100,status:"cursando",...c});
+const courseName=c=>typeof c==="string"?c:(c&&c.name)||"";
+const findCourseByName=nm=>S.courses.find(c=>courseName(c).toLowerCase()===String(nm||"").trim().toLowerCase());
+function ensureCourse(nm,extra={}){
+ const clean=String(nm||"").trim();
+ if(!clean||clean==="Classroom"||clean==="Sem disciplina")return null;
+ let c=findCourseByName(clean);
+ if(!c){
+  c={id:Date.now()+Math.floor(Math.random()*10000),name:clean,prof:extra.prof||"",room:extra.room||"",minGrade:extra.minGrade||60,maxGrade:extra.maxGrade||100,status:extra.status||"cursando"};
+  S.courses.push(c);
+ }
+ return c;
+}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 
 /* Planejamento: compromissos primeiro, estudo no tempo livre */
@@ -463,6 +499,28 @@ document.getElementById("warn").addEventListener("click",e=>{const b=e.target.cl
 
 /* Rotina */
 const dlab2=a=>a.length===7?"todos os dias":a.join()===wd5.join()?"Seg–Sex":a.map(i=>dn[i]).join(", ");
+function getItemConflicts(daysArr,startStr,endStr,ignoreId=null){
+ const dList=[...new Set((daysArr||[]).map(Number))].filter(d=>d>=0&&d<=6);
+ if(!dList.length||!startStr||!endStr||mins(endStr)<=mins(startStr))return [];
+ const s1=mins(startStr),e1=mins(endStr),hits=[];
+ S.items.forEach(y=>{
+  if(y.off||(ignoreId!=null&&String(y.id)===String(ignoreId)))return;
+  const yDays=[...new Set((y.days||[]).map(Number))];
+  const shared=dList.filter(d=>yDays.includes(d));
+  if(!shared.length)return;
+  if(s1<mins(y.end)&&e1>mins(y.start)){
+   hits.push({item:y,days:shared});
+  }
+ });
+ return hits;
+}
+function updateFormConflictPreview(){
+ const el=document.getElementById("iconflict");if(!el)return;
+ const ds=[...document.querySelectorAll("#fdays input:checked")].map(x=>+x.value);
+ const s=document.getElementById("fs").value,en=document.getElementById("fe").value;
+ const hits=getItemConflicts(ds,s,en,editItemId);
+ el.textContent=hits.length?"Atenção: conflito com "+hits.map(h=>`"${h.item.title}" (${h.days.map(d=>dn[d]).join(", ")} · ${h.item.start}–${h.item.end})`).join("; "):"";
+}
 function resetItemForm(){
  editItemId=null;
  document.getElementById("fsum").textContent="Adicionar compromisso";
@@ -473,6 +531,7 @@ function resetItemForm(){
  document.getElementById("fs").value="08:00";
  document.getElementById("fe").value="09:00";
  document.querySelectorAll("#fdays input").forEach(cb=>cb.checked=false);
+ const ic=document.getElementById("iconflict");if(ic)ic.textContent="";
 }
 function startEditItem(id){
  const item=S.items.find(x=>x.id==id);if(!item)return;
@@ -485,7 +544,7 @@ function startEditItem(id){
  document.getElementById("fs").value=item.start;
  document.getElementById("fe").value=item.end;
  document.querySelectorAll("#fdays input").forEach(cb=>cb.checked=item.days.includes(+cb.value));
- document.getElementById("imsg").textContent="";
+ document.getElementById("imsg").textContent="";updateFormConflictPreview();
  const fc=document.getElementById("fcard");
  fc.open=true;
  fc.scrollIntoView({behavior:"smooth",block:"center"});
@@ -498,16 +557,17 @@ function rotina(){const P=plan(),sel=Math.min(S.sel||0,6),d=P.days[sel];
  document.getElementById("rtl").innerHTML=rows.join("")||'<div class="cap">Dia livre. Aproveite o descanso.</div>';
  wcard(document.getElementById("rwarn"),d);
  document.getElementById("ritems").innerHTML=S.items.length?S.items.map(x=>{
-  const ov=S.items.some(y=>y.id!==x.id&&!x.off&&!y.off&&x.days.some(dy=>y.days.includes(dy))&&mins(x.start)<mins(y.end)&&mins(x.end)>mins(y.start));
-  return `<div class="card tl" style="margin-bottom:8px;${x.off?"opacity:.58;":""}${editItemId===x.id?"border-color:var(--g);background:var(--mist)":""}"><i class="dot" style="background:${col[TY[x.type][1]]}"></i><span style="flex:1;min-width:0">${esc(x.title)}${x.off?' <span class="cap">(pausado)</span>':""}<br><span class="cap">${TY[x.type][0]} · ${dlab2(x.days)} · ${x.start}–${x.end}${ov?' · <b style="color:var(--urg)">conflito de horário</b>':""}</span></span><button class="sw ${x.off?"":"on"}" data-tog="${x.id}" aria-label="${x.off?"Ativar":"Pausar"}" title="${x.off?"Ativar compromisso":"Pausar compromisso"}" style="margin-left:0"></button><button class="del" data-edit="${x.id}" aria-label="Editar" title="Editar"><svg class="i" style="width:18px;height:18px;pointer-events:none"><use href="#edit"/></svg></button><button class="del" data-del="${x.id}" aria-label="Remover" title="Remover">×</button></div>`}).join(""):'<div class="cap">Nenhum compromisso fixo cadastrado. Clique em "+ Novo" para adicionar.</div>';
+  const hits=x.off?[]:getItemConflicts(x.days,x.start,x.end,x.id);
+  const ovTxt=hits.length?` · <b style="color:var(--urg)">conflito com ${hits.map(h=>`${esc(h.item.title)} (${h.days.map(d=>dn[d]).join(", ")})`).join(", ")}</b>`:"";
+  return `<div class="card tl" style="margin-bottom:8px;${x.off?"opacity:.58;":""}${editItemId===x.id?"border-color:var(--g);background:var(--mist)":""}"><i class="dot" style="background:${col[TY[x.type][1]]}"></i><span style="flex:1;min-width:0">${esc(x.title)}${x.off?' <span class="cap">(pausado)</span>':""}<br><span class="cap">${TY[x.type][0]} · ${dlab2(x.days)} · ${x.start}–${x.end}${ovTxt}</span></span><button class="sw ${x.off?"":"on"}" data-tog="${x.id}" aria-label="${x.off?"Ativar":"Pausar"}" title="${x.off?"Ativar compromisso":"Pausar compromisso"}" style="margin-left:0"></button><button class="del" data-edit="${x.id}" aria-label="Editar" title="Editar"><svg class="i" style="width:18px;height:18px;pointer-events:none"><use href="#edit"/></svg></button><button class="del" data-del="${x.id}" aria-label="Remover" title="Remover">×</button></div>`}).join(""):'<div class="cap">Nenhum compromisso fixo cadastrado. Clique em "+ Novo" para adicionar.</div>';
  document.getElementById("rtasks").innerHTML=S.tasks.slice().sort((a,b)=>a.due<b.due?-1:1).map(t=>{const nota=t.grade!=null?` · nota ${t.grade}/${t.w}`:` · ${t.w}%`;return `<div class="card tl" style="margin-bottom:8px"><i class="dot" style="background:var(--urg)"></i><span style="flex:1">${esc(t.t)}<br><span class="cap">${esc(t.s)} · ${t.k==="prova"?"Prova":"Atividade"} · ${fd(t.due)} · ${fh(t.e/60)}${nota}</span></span><button class="del" data-dt="${t.id}" aria-label="Remover">×</button></div>`}).join("");
  document.getElementById("flim").value=S.limit}
-function renderAll(){hoje();agenda(curV);carga();rotina();mats();renderCourses()}
+function renderAll(){hoje();agenda(curV);carga();rotina();renderTurmas();mats();renderCourses()}
 document.getElementById("fdays").innerHTML=dn.map((n,i)=>`<label><input type="checkbox" value="${i}">${n}</label>`).join("");
 document.getElementById("ftype").innerHTML=Object.keys(TY).map(k=>`<option value="${k}">${TY[k][0]}</option>`).join("");
 document.getElementById("rotbox").addEventListener("click",e=>{const t=e.target,c=t.closest("[data-d]"),eb=t.closest("[data-edit]"),db=t.closest("[data-del]"),dtb=t.closest("[data-dt]"),tb=t.closest("[data-tog]"),pr=t.closest("[data-preset]");
  if(c){S.sel=+c.dataset.d;save();rotina();return}
- if(pr){const map={wd5:[0,1,2,3,4],wknd:[5,6],all:[0,1,2,3,4,5,6],none:[]}[pr.dataset.preset]||[];document.querySelectorAll("#fdays input").forEach(cb=>cb.checked=map.includes(+cb.value));return}
+ if(pr){const map={wd5:[0,1,2,3,4],wknd:[5,6],all:[0,1,2,3,4,5,6],none:[]}[pr.dataset.preset]||[];document.querySelectorAll("#fdays input").forEach(cb=>cb.checked=map.includes(+cb.value));updateFormConflictPreview();return}
  if(t.id==="fnewbtn"){resetItemForm();document.getElementById("imsg").textContent="";const fc=document.getElementById("fcard");fc.open=true;fc.scrollIntoView({behavior:"smooth",block:"center"});document.getElementById("ftitle").focus();return}
  if(tb){const it=S.items.find(x=>x.id==tb.dataset.tog);if(it){it.off=!it.off;save();renderAll()}return}
  if(eb){startEditItem(eb.dataset.edit);return}
@@ -531,6 +591,7 @@ document.getElementById("rotbox").addEventListener("click",e=>{const t=e.target,
   if(!ti||!du){document.getElementById("tmsg").textContent="Informe o nome e a data.";return}
   S.tasks.push({id:Date.now(),t:ti,s:document.getElementById("ts").value.trim()||"Sem disciplina",due:du,e:+document.getElementById("te").value||60,w:+document.getElementById("tw").value||10,k:document.getElementById("tk").value});document.getElementById("tmsg").textContent="Avaliação adicionada.";save();renderAll()}});
 document.getElementById("flim").addEventListener("change",e=>{S.limit=Math.min(16,Math.max(4,+e.target.value||10));save();renderAll()});
+["fdays","fs","fe"].forEach(id=>document.getElementById(id).addEventListener("change",updateFormConflictPreview));
 
 /* Importação (Google Agenda .ics ou planilha .csv) */
 function parseICS(txt){const L=txt.replace(/\r?\n[ \t]/g,"").split(/\r?\n/);let cal="",ev=null;const out=[];
@@ -546,11 +607,12 @@ function parseCSV(txt){const rows=txt.split(/\r?\n/).filter(Boolean).map(r=>r.sp
  return rows.map(r=>{let dt=r[2]||"";const m=dt.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)dt=m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");return{t:r[0],s:r[1]||"Classroom",due:dt,e:+r[3]||0,w:+r[4]||0}}).filter(x=>x.t&&/^\d{4}-\d{2}-\d{2}$/.test(x.due))}
 function importar(list,courses=[]){let a=0,sk=0,ca=0;const today=ymd(addD(0));
  S.courses=S.courses||[];
- courses.forEach(cn=>{if(cn&&!S.courses.includes(cn)){S.courses.push(cn);ca++}});
+ courses.forEach(cObj=>{
+  const cn=typeof cObj==="string"?cObj:(cObj&&cObj.name)||"";
+  if(cn&&!findCourseByName(cn)){ensureCourse(cn,{room:cObj.section||""});ca++}
+ });
  const fromList=[...new Set(list.map(x=>x.s).filter(Boolean))];
- fromList.forEach(cn=>{if(cn!=="Classroom"&&!S.courses.includes(cn)){S.courses.push(cn);ca++}});
- if(courses.length||list.length){S.mats=S.mats.filter(m=>!m.demo)}
- if(list.some(x=>x.due>=today||x.grade!=null))S.tasks=S.tasks.filter(t=>!t.demo);
+ fromList.forEach(cn=>{if(cn!=="Classroom"&&!findCourseByName(cn)){ensureCourse(cn);ca++}});
  list.forEach(x=>{const ex=S.tasks.find(t=>(x.gid&&t.gid===x.gid)||(t.t===x.t&&t.due===x.due));
   if(ex){if(x.gid&&x.done&&!ex.done)ex.done=true;if(x.grade!=null)ex.grade=x.grade;sk++;return}
   if(x.due<today&&x.grade==null){sk++;return}
@@ -558,19 +620,211 @@ function importar(list,courses=[]){let a=0,sk=0,ca=0;const today=ymd(addD(0));
  save();renderAll();
  const totalTurmas=courses.length||fromList.length;
  const turmaTxt=totalTurmas?`${totalTurmas} ${totalTurmas>1?"turmas encontradas":"turma encontrada"}${ca?` (${ca} novas)`:""}. `:"";
- return `${turmaTxt}${a} atividades importadas, ${sk} ignoradas (repetidas ou com prazo passado sem nota). Ajuste tempo e peso na Agenda, em Dia.`}
+ return `${turmaTxt}${a} atividades importadas, ${sk} ignoradas (repetidas ou com prazo passado sem nota). Gerencie turmas e notas na aba Turmas.`}
 document.getElementById("imp").onclick=()=>document.getElementById("file").click();
 document.getElementById("file").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;
  f.text().then(txt=>{const l=/\.ics$/i.test(f.name)?parseICS(txt):parseCSV(txt);document.getElementById("cls").textContent=l.length?importar(l):"Nenhuma atividade com data foi encontrada neste arquivo."}).catch(()=>{document.getElementById("cls").textContent="Não foi possível ler o arquivo."});e.target.value=""});
+/* Turmas e Notas */
+function resetCourseForm(){
+ editCourseId=null;
+ $("tsum").textContent="Cadastrar turma matriculada";
+ $("csave").textContent="Salvar turma";
+ $("ccancel").style.display="none";
+ $("cname").value="";
+ $("cprof").value="";
+ $("croom").value="";
+ $("cmax").value="100";
+ $("cmin").value="60";
+ $("cstatus").value="cursando";
+}
+function startEditCourse(id){
+ const c=S.courses.find(x=>String(x.id)===String(id));if(!c)return;
+ editCourseId=c.id;
+ $("tsum").textContent="Editar turma";
+ $("csave").textContent="Salvar alterações";
+ $("ccancel").style.display="inline-block";
+ $("cname").value=c.name||"";
+ $("cprof").value=c.prof||"";
+ $("croom").value=c.room||"";
+ $("cmax").value=c.maxGrade||100;
+ $("cmin").value=c.minGrade||60;
+ $("cstatus").value=c.status||"cursando";
+ $("cmsg").textContent="";
+ const tc=$("tcard");tc.open=true;tc.scrollIntoView({behavior:"smooth",block:"center"});
+}
+function renderTurmas(){
+ const listEl=$("turmaslist"),statsEl=$("tstats");if(!listEl)return;
+ const cursando=S.courses.filter(c=>c.status!=="concluida").length;
+ const allEval=S.tasks.filter(t=>t.grade!=null);
+ const avgPct=allEval.length?Math.round(allEval.reduce((a,t)=>a+((+t.grade||0)/((+t.w||10)||1))*100,0)/allEval.length):null;
+ statsEl.innerHTML=[
+  [S.courses.length,"Turmas"],
+  [cursando,"Cursando"],
+  [avgPct!=null?avgPct+"%":"—","Média notas"]
+ ].map(([v,l])=>`<div class="card"><b>${v}</b><span class="cap">${l}</span></div>`).join("");
+
+ // Group tasks by course name, plus any orphan subjects not yet in S.courses
+ const groups=S.courses.map(c=>({course:c,name:c.name}));
+ const knownNames=new Set(groups.map(g=>g.name.toLowerCase()));
+ S.tasks.forEach(t=>{
+  const s=(t.s||"").trim();
+  if(s&&s!=="Sem disciplina"&&!knownNames.has(s.toLowerCase())){
+   knownNames.add(s.toLowerCase());
+   groups.push({course:null,name:s});
+  }
+ });
+
+ if(!groups.length){
+  listEl.innerHTML='<div class="card cap" style="grid-column:1/-1">Nenhuma turma matriculada ainda. Clique em <b>+ Turma</b> acima para cadastrar suas disciplinas ou importe do Classroom na aba Perfil.</div>';
+  return;
+ }
+
+ listEl.innerHTML=groups.map(({course,name})=>{
+  const cTasks=S.tasks.filter(t=>(t.s||"").trim().toLowerCase()===name.toLowerCase()).sort((a,b)=>a.due<b.due?-1:1);
+  const maxG=course?(+course.maxGrade||100):100;
+  const minPct=course?(+course.minGrade||60):60;
+  const targetPts=(maxG*minPct)/100;
+  const earned=cTasks.reduce((a,t)=>a+(t.grade!=null?+t.grade:0),0);
+  const weightSum=cTasks.reduce((a,t)=>a+(+t.w||0),0);
+  const pctOfMax=Math.min(100,Math.round((earned/maxG)*100));
+  const missing=Math.max(0,+(targetPts-earned).toFixed(2));
+  const passed=earned>=targetPts&&targetPts>0;
+  const metaInfo=course?[course.prof,course.room,course.status==="concluida"?"Concluída":"Cursando"].filter(Boolean).join(" · "):"Disciplina vinculada às tarefas";
+
+  const evalRows=cTasks.length?cTasks.map(t=>`
+   <div class="tl" style="gap:8px;flex-wrap:wrap">
+    <div style="flex:1;min-width:140px">
+     <div style="font-weight:500">${esc(t.t)}</div>
+     <div class="cap">${t.k==="prova"?"Prova":"Atividade"} · ${fd(t.due)} · vale ${t.w} pts</div>
+    </div>
+    <div class="row" style="gap:6px">
+     <input class="in" type="number" step="0.1" min="0" max="${t.w}" data-grade-id="${t.id}" value="${t.grade!=null?t.grade:""}" placeholder="Nota" aria-label="Nota de ${esc(t.t)}" style="width:74px;height:36px;padding:0 8px;font-size:14px">
+     <span class="cap">/ ${t.w}</span>
+     <button class="del" data-tdel="${t.id}" aria-label="Remover avaliação" title="Remover" style="min-width:32px;min-height:32px">×</button>
+    </div>
+   </div>`).join(""):'<div class="cap" style="padding:6px 0">Nenhuma prova ou atividade lançada nesta turma.</div>';
+
+  return `<div class="card" style="${course&&editCourseId===course.id?"border-color:var(--g);":""}">
+   <div class="row" style="align-items:flex-start;gap:8px">
+    <div style="flex:1;min-width:0">
+     <div class="tt">${esc(name)}</div>
+     <div class="cap">${esc(metaInfo)}</div>
+    </div>
+    ${course?`
+     <button class="pl" type="button" data-csched="${esc(name)}" title="Adicionar horário na Agenda" style="cursor:pointer;color:var(--g)">+ Horário</button>
+     <button class="del" data-cedit="${course.id}" aria-label="Editar turma" title="Editar turma" style="min-width:34px;min-height:34px"><svg class="i" style="width:18px;height:18px;pointer-events:none"><use href="#edit"/></svg></button>
+     <button class="del" data-cdel="${course.id}" aria-label="Remover turma" title="Remover turma" style="min-width:34px;min-height:34px">×</button>
+    `:`<button class="pl" type="button" data-cpromote="${esc(name)}" style="cursor:pointer;color:var(--g)">+ Matricular</button>`}
+   </div>
+
+   <div style="margin:12px 0;padding:10px 12px;background:var(--bg);border-radius:12px;border:1px solid var(--line)">
+    <div class="row">
+     <span style="font-weight:700;font-size:15px">${+earned.toFixed(2)} / ${maxG} pts</span>
+     <span class="tag ${passed?"t-o":"t-a"}" style="margin-left:auto;height:24px;font-size:12px">${passed?"Meta atingida":`Faltam ${missing} pts`}</span>
+    </div>
+    <div class="hbar" style="margin-top:8px"><i style="width:${pctOfMax}%;background:${passed?"var(--g)":"var(--attc)"}"></i></div>
+    <div class="cap" style="margin-top:4px">Meta: ${targetPts} pts (${minPct}%) · Avaliações lançadas somam ${weightSum} pts</div>
+   </div>
+
+   <div>${evalRows}</div>
+
+   <details style="margin-top:10px">
+    <summary class="cap" style="color:var(--g);font-weight:700">+ Adicionar avaliação ou nota</summary>
+    <div class="fgrid" data-add-eval-for="${esc(name)}">
+     <input class="in ev-t" placeholder="Nome (ex.: Prova 1, Trabalho)">
+     <div class="two">
+      <input class="in ev-d" type="date" value="${ymd(addD(7))}">
+      <select class="in ev-k"><option value="prova">Prova</option><option value="atividade">Atividade</option></select>
+     </div>
+     <div class="two">
+      <input class="in ev-w" type="number" step="0.5" min="0" placeholder="Valor (pts, ex.: 25)">
+      <input class="in ev-g" type="number" step="0.1" min="0" placeholder="Nota obtida (opcional)">
+     </div>
+     <input class="in ev-e" type="number" min="0" placeholder="Tempo de estudo (min, ex.: 120)">
+     <button class="btn ev-save" type="button" style="height:42px;font-size:15px">Salvar avaliação</button>
+    </div>
+   </details>
+  </div>`;
+ }).join("");
+}
+
+$("s-turmas").addEventListener("click",e=>{
+ const t=e.target;
+ if(t.id==="tnewbtn"){resetCourseForm();$("cmsg").textContent="";const tc=$("tcard");tc.open=true;tc.scrollIntoView({behavior:"smooth",block:"center"});$("cname").focus();return}
+ if(t.id==="ccancel"){resetCourseForm();$("cmsg").textContent="";renderTurmas();return}
+ if(t.id==="csave"){
+  const nm=$("cname").value.trim(),prof=$("cprof").value.trim(),room=$("croom").value.trim();
+  const maxGrade=Math.max(1,+$("cmax").value||100),minGrade=Math.min(100,Math.max(1,+$("cmin").value||60)),status=$("cstatus").value;
+  if(!nm){$("cmsg").textContent="Informe o nome da disciplina.";return}
+  if(editCourseId!=null){
+   const c=S.courses.find(x=>String(x.id)===String(editCourseId));
+   if(c){
+    const oldNm=c.name;
+    c.name=nm;c.prof=prof;c.room=room;c.maxGrade=maxGrade;c.minGrade=minGrade;c.status=status;
+    if(oldNm!==nm){
+     S.tasks.forEach(tk=>{if((tk.s||"").toLowerCase()===oldNm.toLowerCase())tk.s=nm});
+     S.mats.forEach(mt=>{if((mt.s||"").toLowerCase()===oldNm.toLowerCase())mt.s=nm});
+    }
+   }
+   resetCourseForm();$("cmsg").textContent="Turma atualizada.";
+  }else{
+   if(findCourseByName(nm)){$("cmsg").textContent="Essa turma já está cadastrada.";return}
+   S.courses.push({id:Date.now(),name:nm,prof,room,maxGrade,minGrade,status});
+   resetCourseForm();$("cmsg").textContent="Turma cadastrada.";
+  }
+  save();renderAll();return;
+ }
+ const ce=t.closest("[data-cedit]");if(ce){startEditCourse(ce.dataset.cedit);return}
+ const cd=t.closest("[data-cdel]");if(cd){
+  const c=S.courses.find(x=>String(x.id)===String(cd.dataset.cdel));
+  if(c&&editCourseId===c.id)resetCourseForm();
+  S.courses=S.courses.filter(x=>String(x.id)!==String(cd.dataset.cdel));
+  save();renderAll();return;
+ }
+ const cp=t.closest("[data-cpromote]");if(cp){ensureCourse(cp.dataset.cpromote);save();renderAll();return}
+ const cs=t.closest("[data-csched]");if(cs){
+  document.querySelector('nav button[data-k="agenda"]').click();
+  document.querySelector('#seg button[data-v="f"]').click();
+  resetItemForm();
+  $("ftype").value="aula";
+  $("ftitle").value=cs.dataset.csched;
+  const fc=$("fcard");fc.open=true;fc.scrollIntoView({behavior:"smooth",block:"center"});
+  return;
+ }
+ const td=t.closest("[data-tdel]");if(td){
+  S.tasks=S.tasks.filter(x=>String(x.id)!==String(td.dataset.tdel));
+  save();renderAll();return;
+ }
+ const evBtn=t.closest(".ev-save");if(evBtn){
+  const box=evBtn.closest("[data-add-eval-for]");
+  const subj=box.dataset.addEvalFor;
+  const title=box.querySelector(".ev-t").value.trim();
+  const due=box.querySelector(".ev-d").value||ymd(addD(7));
+  const kind=box.querySelector(".ev-k").value;
+  const w=+box.querySelector(".ev-w").value||10;
+  const gRaw=box.querySelector(".ev-g").value;
+  const grade=gRaw!==""?+gRaw:null;
+  const est=+box.querySelector(".ev-e").value||60;
+  if(!title)return;
+  S.tasks.push({id:Date.now(),t:title,s:subj,due,e:est,w,grade,k:kind,done:grade!=null});
+  save();renderAll();return;
+ }
+});
+
+$("s-turmas").addEventListener("change",e=>{
+ const inp=e.target.closest("[data-grade-id]");if(!inp)return;
+ const tk=S.tasks.find(x=>String(x.id)===String(inp.dataset.gradeId));if(!tk)return;
+ tk.grade=inp.value===""?null:+inp.value;
+ if(tk.grade!=null)tk.done=true;
+ save();renderAll();
+});
+
 /* Materiais */
 const MK={conteudo:["Conteúdo","var(--c-fac)"],exercicio:["Exercício","var(--terra)"],resumo:["Resumo","var(--c-tra)"],link:["Link","var(--sage)"]};
-if(!S.mats)S.mats=[
- {id:1,k:"conteudo",s:"Cálculo II",t:"Regra da cadeia",b:"Para f(g(x)), a derivada é f'(g(x)) · g'(x). Derive a função de fora e multiplique pela derivada da função de dentro.",demo:1},
- {id:2,k:"exercicio",s:"Cálculo II",t:"Derivada composta",b:"Derive f(x) = (3x² + 1)⁵.",a:"f'(x) = 5(3x² + 1)⁴ · 6x = 30x(3x² + 1)⁴",st:{ok:0,n:0},demo:1},
- {id:3,k:"exercicio",s:"Estatística",t:"Média simples",b:"Calcule a média dos valores 4, 8, 6 e 10.",a:"(4 + 8 + 6 + 10) / 4 = 7",st:{ok:0,n:0},demo:1}];
+if(!S.mats)S.mats=[];
 let mSub="Todas",mQ="",prac=null;
 const $=id=>document.getElementById(id);
-function allSubjects(){return [...new Set([...(S.courses||[]),...S.tasks.map(t=>t.s),...S.mats.map(m=>m.s)].filter(Boolean))]}
+function allSubjects(){return [...new Set([...(S.courses||[]).map(courseName),...S.tasks.map(t=>t.s),...S.mats.map(m=>m.s)].filter(s=>s&&s!=="Sem disciplina"&&s!=="Classroom"))]}
 function mats(){const subs=["Todas",...allSubjects()];if(!subs.includes(mSub))mSub="Todas";
  $("mchips").innerHTML=subs.map(s=>`<button class="${s===mSub?"on":""}" data-s="${esc(s)}">${esc(s)}</button>`).join("");
  if(typeof syncFocoSubs==="function")syncFocoSubs();
@@ -610,7 +864,7 @@ async function gerar(){const s=$("gs").value.trim()||"Geral",tp=$("gt").value.tr
 try{claude.use("sample").then(s=>{if(s)$("mgen").style.display="block"}).catch(()=>{})}catch(e){}
 
 /* Login e Perfil */
-function renderCourses(){const el=$("pcourses");if(!el)return;const cs=S.courses||[];el.innerHTML=cs.length?cs.map(c=>`<span class="pl"><i class="dot" style="background:var(--c-fac)"></i>${esc(c)}</span>`).join(""):""}
+function renderCourses(){const el=$("pcourses");if(!el)return;const cs=S.courses||[];el.innerHTML=cs.length?cs.map(c=>`<span class="pl"><i class="dot" style="background:var(--c-fac)"></i>${esc(courseName(c))}</span>`).join(""):""}
 function applyUser(){greetUser();$("pname").textContent=S.name||"Estudante";$("pmail").textContent=S.email||"";renderCourses()}
 function enter(n,e){S.name=n;S.email=e||"";save();$("login").style.display="none";applyUser()}
 $("peditbtn").onclick=()=>{
@@ -652,8 +906,8 @@ async function gclass(tok){
   const out=[],B="https://classroom.googleapis.com/v1/courses";
   let cs=[],pt="";
   do{
-    const j=await gget(B+"?courseStates=ACTIVE&pageSize=100"+(pt?"&pageToken="+pt:""),tok);
-    cs=cs.concat(j.courses||[]);
+    const j=await gget(B+"?pageSize=100"+(pt?"&pageToken="+pt:""),tok);
+    cs=cs.concat((j.courses||[]).filter(c=>c.courseState!=="ARCHIVED"&&c.courseState!=="DECLINED"));
     pt=j.nextPageToken||"";
   }while(pt);
 
@@ -673,48 +927,52 @@ async function gclass(tok){
       }while(p);
     }catch(e){}
 
-    let p="";
-    do{
-      const j=await gget(`${B}/${c.id}/courseWork?pageSize=100`+(p?"&pageToken="+p:""),tok);
-      (j.courseWork||[]).forEach(w=>{
-        let dueStr;
-        if(w.dueDate){
-          const d=w.dueDate,t=w.dueTime;
-          const dt=t?new Date(Date.UTC(d.year,d.month-1,d.day,t.hours||0,t.minutes||0)):new Date(d.year,d.month-1,d.day);
-          dueStr=ymd(dt);
-        }else{
-          dueStr=ymd(addD(7));
-        }
-        const infoSub=sub[w.id]||{};
-        out.push({
-          gid:c.id+":"+w.id,
-          t:w.title||"Atividade",
-          s:c.name||"Classroom",
-          due:dueStr,
-          w:w.maxPoints||10,
-          grade:infoSub.grade,
-          done:infoSub.state==="TURNED_IN"||infoSub.state==="RETURNED"
+    try{
+      let p="";
+      do{
+        const j=await gget(`${B}/${c.id}/courseWork?pageSize=100`+(p?"&pageToken="+p:""),tok);
+        (j.courseWork||[]).forEach(w=>{
+          let dueStr;
+          if(w.dueDate){
+            const d=w.dueDate,t=w.dueTime;
+            const dt=t?new Date(Date.UTC(d.year,d.month-1,d.day,t.hours||0,t.minutes||0)):new Date(d.year,d.month-1,d.day);
+            dueStr=ymd(dt);
+          }else{
+            dueStr=ymd(addD(7));
+          }
+          const infoSub=sub[w.id]||{};
+          out.push({
+            gid:c.id+":"+w.id,
+            t:w.title||"Atividade",
+            s:c.name||"Classroom",
+            due:dueStr,
+            w:w.maxPoints||10,
+            grade:infoSub.grade,
+            done:infoSub.state==="TURNED_IN"||infoSub.state==="RETURNED"
+          });
         });
-      });
-      p=j.nextPageToken||"";
-    }while(p);
+        p=j.nextPageToken||"";
+      }while(p);
+    }catch(e){}
   }
-  return {items:out,courses:cs.map(c=>c.name).filter(Boolean)};
+  return {items:out,courses:cs.filter(c=>c.name).map(c=>({name:c.name,section:c.section||c.room||""}))};
 }
 function gimport(){const m=$("cls");
  gtoken(async tok=>{
-  if(!gOk){gTok="";m.textContent="As permissões do Classroom não foram marcadas. Clique em Importar de novo e marque todas as caixas na tela do Google.";return}
+  if(!gOk){gTok="";m.innerHTML='As permissões do Classroom não foram marcadas. Clique em Importar de novo e marque todas as caixas, ou <a href="#" id="goTurmasErr">cadastre suas turmas manualmente</a>.';return}
   m.textContent="Buscando turmas e atividades do Classroom...";
   try{
    const res=await gclass(tok);
    if(!res.courses.length&&!res.items.length){
-    m.textContent="Nenhuma turma ativa foi encontrada nesta conta do Google Classroom.";
+    m.innerHTML='Nenhuma turma encontrada nesta conta do Classroom. Nenhum compromisso ou turma foi adicionado — <a href="#" id="goTurmasErr">cadastre manualmente na aba Turmas</a>.';
     return;
    }
    m.textContent=importar(res.items,res.courses);
   }
   catch(e){const r=String(e.reason||""),d=[e.reason,e.apiMsg].filter(Boolean).join(": ").slice(0,200);
-   m.textContent=e.status===403?(/SERVICE_DISABLED/.test(r)?"A Classroom API está desativada no projeto deste ID do cliente. Ative-a no Google Cloud.":/SCOPE/.test(r)?"Faltam permissões do Classroom. Remova o acesso do Aura em myaccount.google.com/permissions e entre de novo marcando todas as caixas.":"O Google negou o acesso ao Classroom"+(d?" ("+d+")":"")+"."):e.status===401?"A sessão do Google expirou. Tente de novo.":"Não foi possível importar agora"+(e.status?" (erro "+e.status+")":"")+"."}},msg=>{m.textContent=msg})}
+   const baseErr=e.status===403?(/SERVICE_DISABLED/.test(r)?"A Classroom API está desativada no projeto deste ID do cliente. Ative-a no Google Cloud.":/SCOPE/.test(r)?"Faltam permissões do Classroom. Remova o acesso do Aura em myaccount.google.com/permissions e entre de novo marcando todas as caixas.":"O Google negou o acesso ao Classroom"+(d?" ("+d+")":"")+"."):e.status===401?"A sessão do Google expirou. Tente de novo.":"Não foi possível importar agora"+(e.status?" (erro "+e.status+")":"")+".";
+   m.innerHTML=`${esc(baseErr)} Nenhum dado foi preenchido automaticamente; <a href="#" id="goTurmasErr">gerencie suas turmas e notas manualmente</a>.`}},msg=>{m.innerHTML=`${esc(msg)} <a href="#" id="goTurmasErr">Cadastrar turmas manualmente</a>.`})}
+document.addEventListener("click",e=>{if(e.target&&e.target.id==="goTurmasErr"){e.preventDefault();document.querySelector('nav button[data-k="turmas"]').click()}});
 $("gimp").onclick=gimport;
 $("lgoogle").onclick=()=>gtoken(async tok=>{try{const u=await gget("https://www.googleapis.com/oauth2/v3/userinfo",tok);enter(u.name||u.email||"Estudante",u.email||"");gimport()}catch(e){$("lmsg").textContent="Não foi possível ler os dados da conta."}},msg=>{$("lmsg").textContent=msg});
 if(S.name)$("login").style.display="none";
@@ -722,11 +980,11 @@ applyUser();
 renderAll();
 
 /* Foco */
-let subs=allSubjects();if(!subs.length)subs=["Cálculo II","Estatística","Administração II"];
-const logm=S.logm||(S.logm={"Cálculo II":50,"Estatística":25,"Administração II":0});let cur=subs[0];
+let subs=allSubjects();if(!subs.length)subs=["Estudo geral"];
+const logm=S.logm||(S.logm={});let cur=subs[0];
 function syncFocoSubs(){
  const latest=allSubjects();
- if(latest.length)subs=latest;
+ subs=latest.length?latest:["Estudo geral"];
  if(!subs.includes(cur))cur=subs[0];
  subs.forEach(s=>{if(logm[s]==null)logm[s]=0});
  const el=document.getElementById("subj");
