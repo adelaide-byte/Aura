@@ -6,7 +6,7 @@
 <title>Aura</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23F5F0E8'/%3E%3Cpath d='M5 19C4 11 9 5 20 4c1 10-4 16-15 15z' fill='%234F6F52'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:wght@600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:wght@600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#F5F0E8;--card:#FBF8F3;--line:#E2D9CB;--mute:#7A6E64;--ink:#3B2F2A;--g:#4F6F52;--g2:#3E5A41;--sage:#A9BFA0;--mist:#E4ECDD;--terra:#B5654A;--on:#FBF8F3;
 --urg:#B5493B;--urgbg:#F3DEDA;--att:#8A6A12;--attc:#D4A537;--attbg:#F6EBCB;--ok:#3E5A41;--okc:#5E8C61;--shadow:rgba(59,47,42,.08);
@@ -240,7 +240,7 @@ nav{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-f
 <symbol id="perfil" viewBox="0 0 24 24"><circle class="d" cx="12" cy="8" r="4"/><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.6-3.6 3.8-5.5 7.5-5.5s6.9 1.9 7.5 5.5"/></symbol>
 <symbol id="rotina" viewBox="0 0 24 24"><rect class="d" x="4" y="4" width="16" height="16" rx="5"/><rect x="4" y="4" width="16" height="16" rx="5"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h3.5"/></symbol>
 <symbol id="turmas" viewBox="0 0 24 24"><path class="d" d="M3 9l9-4 9 4-9 4z"/><path d="M3 9l9-4 9 4-9 4zM6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5M21 9v6"/></symbol>
-<symbol id="materiais" viewBox="0 0 24 24"><rect class="d" x="4" y="4" width="5" height="16" rx="1.5"/><rect x="4" y="4" width="5" height="16" rx="1.5"/><rect class="d" x="10.5" y="4" width="5" height="16" rx="1.5"/><rect x="10.5" y="4" width="5" height="16" rx="1.5"/><path d="M17.2 5.6l3 .8-3.4 13.6-3-.8z"/></symbol>
+<symbol id="materiais" viewBox="0 0 24 24"><rect class="d" x="4" y="4" width="5" height="16" rx="1.5"/><rect x="4" y="4" width="5" height="16" rx="1.5"/><rect class="d" x="10.5" y="4" width="5" height="16" rx="1.5"/><rect class="d" x="10.5" y="4" width="5" height="16" rx="1.5"/><path d="M17.2 5.6l3 .8-3.4 13.6-3-.8z"/></symbol>
 <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke-width="2.5"/></symbol>
 <symbol id="urgente" viewBox="0 0 24 24"><path class="d" d="M12 3l9.5 17h-19z"/><path d="M12 3l9.5 17h-19zM12 10v4.5M12 17.5v.01"/></symbol>
 <symbol id="atencao" viewBox="0 0 24 24"><circle class="d" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9"/><path d="M12 7v5.5h4"/></symbol>
@@ -280,7 +280,7 @@ nav{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-f
       <span class="pl"><i class="dot" style="background:var(--c-fac)"></i>Faculdade</span><span class="pl"><i class="dot" style="background:var(--c-tra)"></i>Trabalho</span><span class="pl"><i class="dot" style="background:var(--c-laz)"></i>Lazer</span><span class="pl"><i class="dot" style="background:var(--c-fam)"></i>Família</span><span class="pl"><i class="dot" style="background:var(--c-des)"></i>Descanso</span>
     </div>
     <div id="agendabox"></div>
-<div id="rotbox" style="display:none"><div id="dayonly"><div class="chips" id="rchips"></div>
+    <div id="rotbox" style="display:none"><div id="dayonly"><div class="chips" id="rchips"></div>
     <div class="card" id="rtl"></div>
     <div class="card warn" id="rwarn"></div></div>
     <div class="row" style="margin:16px 0 8px"><div class="tt">Compromissos fixos</div><button class="btn s" id="fnewbtn" type="button" style="margin-left:auto;height:36px;padding:0 12px;font-size:14px">+ Novo</button></div>
@@ -311,7 +311,6 @@ nav{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-f
     <p class="cap" id="agendahint">Blocos com contorno tracejado são estudos distribuídos automaticamente.</p>
     <button class="fab" type="button" aria-label="Adicionar compromisso"><svg class="i"><use href="#plus"/></svg></button>
   </section>
-
 
   <section class="screen" id="s-turmas">
     <div class="row" style="align-items:flex-end;margin-bottom:4px">
@@ -420,7 +419,7 @@ nav{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-f
     <div class="row" style="margin-bottom:8px"><div class="tt" style="font-size:16px">Sua base de materiais</div><div class="cap" id="mcount" style="margin-left:auto"></div></div>
     <div id="mlist"></div>
     <details class="card" id="mcard" open><summary class="tt">Adicionar material, link ou anexo</summary>
-      <form class="fgrid" id="mform" novalidate>
+      <div class="fgrid" id="mform">
         <div class="two">
           <select class="in" id="mk" aria-label="Tipo de material"></select>
           <input class="in" id="ms" list="msubjlist" placeholder="Disciplina">
@@ -429,16 +428,16 @@ nav{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-f
         <input class="in" id="mt" placeholder="Título (ex.: Slides Aula 04, Lista de Derivadas)">
         <input class="in" type="url" id="murl" placeholder="Link externo (opcional, ex.: https://drive.google.com/...)">
         <div class="dropzone" id="mdrop" role="button" tabindex="0">
-          <input type="file" id="mfile" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
+          <input type="file" id="mfile" hidden>
           <div style="font-weight:700;font-size:14px;color:var(--g)">+ Anexar arquivo (PDF, imagem, slide, doc)</div>
           <div class="cap" id="mfileinfo">Toque ou arraste um arquivo aqui (até 25 MB)</div>
           <button type="button" class="pl" id="mfileclear" style="display:none;margin:8px auto 0;cursor:pointer;color:var(--urg)">Remover anexo</button>
         </div>
         <textarea class="in" id="mb" rows="3" placeholder="Anotações, conteúdo ou enunciado (opcional se houver link ou anexo)"></textarea>
         <textarea class="in" id="ma" rows="2" placeholder="Resposta / gabarito (para exercícios)"></textarea>
-        <button class="btn" id="madd" type="submit">Salvar material</button>
+        <button class="btn" id="madd" type="button">Salvar material</button>
         <div class="cap" id="mmsg" style="font-weight:500"></div>
-      </form>
+      </div>
     </details>
     <details class="card" id="mgen" style="display:none"><summary class="tt">Gerar exercícios com IA</summary><div class="fgrid">
       <input class="in" id="gs" placeholder="Disciplina"><input class="in" id="gt" placeholder="Tópico (ex.: integrais por partes)">
@@ -446,24 +445,29 @@ nav{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-f
   </section>
 
   <div id="matviewer" style="display:none;position:fixed;inset:0;z-index:250;background:rgba(38,32,28,.72);backdrop-filter:blur(6px);padding:16px;align-items:center;justify-content:center">
- <div class="card" style="width:100%;max-width:860px;max-height:90vh;display:flex;flex-direction:column;margin:0;padding:16px;gap:12px">
-  <div class="row" style="gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px">
-   <span class="mat-att-ic" id="mv-ext">ARQ</span>
-   <div style="flex:1;min-width:0">
-    <div class="tt" id="mv-title" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Arquivo</div>
-    <div class="cap" id="mv-sub"></div>
-   </div>
-   <a class="btn s" id="mv-dl" href="#" download style="display:inline-flex;align-items:center;height:38px;padding:0 14px;font-size:14px;text-decoration:none">Baixar ↓</a>
-   <button type="button" class="del" id="mv-close" aria-label="Fechar visualização">×</button>
+    <div class="card" style="width:100%;max-width:860px;max-height:90vh;display:flex;flex-direction:column;margin:0;padding:16px;gap:12px">
+      <div class="row" style="gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px">
+        <span class="mat-att-ic" id="mv-ext">ARQ</span>
+        <div style="flex:1;min-width:0">
+          <div class="tt" id="mv-title" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Arquivo</div>
+          <div class="cap" id="mv-sub"></div>
+        </div>
+        <a class="btn s" id="mv-dl" href="#" download style="display:inline-flex;align-items:center;height:38px;padding:0 14px;font-size:14px;text-decoration:none">Baixar ↓</a>
+        <button type="button" class="del" id="mv-close" aria-label="Fechar visualização">×</button>
+      </div>
+      <div id="mv-body" style="flex:1;min-height:240px;overflow:auto;display:grid;place-items:center;background:var(--bg);border-radius:14px;border:1px solid var(--line);padding:10px"></div>
+    </div>
   </div>
-  <div id="mv-body" style="flex:1;min-height:240px;overflow:auto;display:grid;place-items:center;background:var(--bg);border-radius:14px;border:1px solid var(--line);padding:10px"></div>
- </div>
-</div>
   <nav id="nav"></nav>
 </main>
 
 <script>
-/* Carregamento não-bloqueante do Google Identity Services */
+/* ===== CONFIGURAÇÃO DO GOOGLE ===== */
+const GOOGLE_CLIENT_ID="1023392972295-0q46pi49il44lvf48382fpvp33ihh6b5.apps.googleusercontent.com";
+const GSCOPE="openid email profile https://www.googleapis.com/auth/classroom.courses.readonly https://www.googleapis.com/auth/classroom.coursework.me.readonly";
+const GOOGLE_OK=/^[0-9]+-[\w-]+\.apps\.googleusercontent\.com$/.test(GOOGLE_CLIENT_ID);
+
+/* Carregamento assíncrono do Google Identity Services sem travar execução */
 (function(){
   const s=document.createElement("script");
   s.src="https://accounts.google.com/gsi/client";
@@ -472,13 +476,6 @@ nav{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-f
   document.head.appendChild(s);
 })();
 
-/* ===== CONFIGURAÇÃO DO GOOGLE =====
-   Cole abaixo o ID do cliente (tipo "Aplicativo da Web") criado no Google Cloud.
-   Ele termina com .apps.googleusercontent.com e NÃO é secreto. */
-const GOOGLE_CLIENT_ID="1023392972295-0q46pi49il44lvf48382fpvp33ihh6b5.apps.googleusercontent.com";
-const GSCOPE="openid email profile https://www.googleapis.com/auth/classroom.courses.readonly https://www.googleapis.com/auth/classroom.coursework.me.readonly";
-const GOOGLE_OK=/^[0-9]+-[\w-]+\.apps\.googleusercontent\.com$/.test(GOOGLE_CLIENT_ID);
-/* ================================== */
 const ico=(n,c="")=>`<svg class="i ${c}"><use href="#${n}"/></svg>`;
 const tabs=[["hoje","Hoje"],["agenda","Agenda"],["turmas","Turmas"],["materiais","Materiais"],["carga","Carga"],["foco","Foco"],["perfil","Perfil"]];
 document.getElementById("nav").innerHTML=tabs.map(([k,l],i)=>`<button type="button" data-k="${k}" class="${i?"":"on"}"><span class="pill">${ico(k)}</span>${l}</button>`).join("");
@@ -527,9 +524,10 @@ function ensureCourse(nm,extra={}){
  return c;
 }
 const save=(strict=false)=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){if(strict)throw e}};
+
 /* IndexedDB seguro para arquivos anexados */
 const matDB=(()=>{let p=null;
- const withTimeout=(prom,ms=3500)=>Promise.race([prom,new Promise((_,rej)=>setTimeout(()=>rej(new Error("idb-timeout")),ms))]);
+ const withTimeout=(prom,ms=2500)=>Promise.race([prom,new Promise((_,rej)=>setTimeout(()=>rej(new Error("idb-timeout")),ms))]);
  const open=()=>{
   if(p)return p;
   p=withTimeout(new Promise((res,rej)=>{
@@ -541,17 +539,17 @@ const matDB=(()=>{let p=null;
     req.onerror=()=>{p=null;rej(req.error||new Error("idb-err"))};
     req.onblocked=()=>{p=null;rej(new Error("idb-blocked"))};
    }catch(e){p=null;rej(e)}
-  }),3500).catch(err=>{p=null;throw err});
+  }),2500).catch(err=>{p=null;throw err});
   return p;
  };
  return{
-  async put(id,blobOrFile){const db=await open();return withTimeout(new Promise((res,rej)=>{const tx=db.transaction("files","readwrite");tx.objectStore("files").put(blobOrFile,String(id));tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)}),5000)},
-  async get(id){const db=await open();return withTimeout(new Promise((res,rej)=>{const tx=db.transaction("files","readonly");const r=tx.objectStore("files").get(String(id));r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error)}),3000)},
+  async put(id,blobOrFile){const db=await open();return withTimeout(new Promise((res,rej)=>{const tx=db.transaction("files","readwrite");tx.objectStore("files").put(blobOrFile,String(id));tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)}),4000)},
+  async get(id){const db=await open();return withTimeout(new Promise((res,rej)=>{const tx=db.transaction("files","readonly");const r=tx.objectStore("files").get(String(id));r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error)}),2500)},
   async del(id){try{const db=await open();return await withTimeout(new Promise((res,rej)=>{const tx=db.transaction("files","readwrite");tx.objectStore("files").delete(String(id));tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)}),1500)}catch(e){}}
  };
 })();
 
-/* Planejamento: compromissos primeiro, estudo no tempo livre */
+/* Planejamento */
 function plan(){
  const days=[...Array(7)].map((_,n)=>{const dt=addD(n),wd=(dt.getDay()+6)%7,its=S.items.filter(x=>!x.off&&x.days.includes(wd)).sort((a,b)=>mins(a.start)-mins(b.start));
   const all=its.reduce((a,x)=>a+dur(x),0),comp=its.filter(x=>LOAD.includes(x.type)).reduce((a,x)=>a+dur(x),0),free=Math.max(0,16-all-1.5);
@@ -594,24 +592,15 @@ function hoje(){const P=plan(),open=S.tasks.filter(t=>!t.done).sort((a,b)=>a.due
 document.getElementById("hmanage").onclick=()=>{document.querySelector('nav button[data-k="agenda"]').click();document.querySelector('#seg button[data-v="f"]').click()};
 document.getElementById("hfixed").addEventListener("click",e=>{const b=e.target.closest("[data-hedit]");if(!b)return;document.querySelector('nav button[data-k="agenda"]').click();document.querySelector('#seg button[data-v="f"]').click();startEditItem(b.dataset.hedit)});
 document.getElementById("s-hoje").addEventListener("click",e=>{
- if(e.target.closest("#hclear-done")){
-  S.tasks=S.tasks.filter(t=>!t.done);
-  save();renderAll();return;
- }
+ if(e.target.closest("#hclear-done")){S.tasks=S.tasks.filter(t=>!t.done);save();renderAll();return}
  const delB=e.target.closest("[data-htdel]");
- if(delB){
-  S.tasks=S.tasks.filter(x=>String(x.id)!==String(delB.dataset.htdel));
-  save();renderAll();return;
- }
+ if(delB){S.tasks=S.tasks.filter(x=>String(x.id)!==String(delB.dataset.htdel));save();renderAll();return}
  const b=e.target.closest(".chk");
- if(b){
-  const t=S.tasks.find(x=>String(x.id)===String(b.dataset.i));
-  if(t){t.done=!t.done;save();renderAll();}
- }
+ if(b){const t=S.tasks.find(x=>String(x.id)===String(b.dataset.i));if(t){t.done=!t.done;save();renderAll()}}
 });
 
 /* Agenda */
-let selAgBlock=null,selMonthDay=ymd(now);
+let selAgBlock=null;
 const periodLabel=hStr=>{const m=mins(hStr);return m<720?"Manhã":m<1080?"Tarde":"Noite"};
 function renderAgDetail(){
  const box=$("agdetail");if(!box)return;
@@ -619,44 +608,16 @@ function renderAgDetail(){
  if(selAgBlock.kind==="item"){
   const it=S.items.find(x=>String(x.id)===String(selAgBlock.id));
   if(!it){selAgBlock=null;box.innerHTML="";return}
-  box.innerHTML=`<div class="card" style="margin-top:12px;border-color:var(--g)">
-   <div class="row" style="align-items:flex-start">
-    <i class="dot" style="background:${col[TY[it.type][1]]};margin-top:7px"></i>
-    <div style="flex:1;min-width:0">
-     <div class="tt">${esc(it.title)}</div>
-     <div class="cap">${TY[it.type][0]} · ${periodLabel(it.start)} · <b>${it.start}–${it.end}</b> (${fh(dur(it))})</div>
-     <div class="cap">Dias: ${dlab2(it.days)}</div>
-    </div>
-    <button class="btn s" type="button" data-ag-edit="${it.id}" style="height:36px;padding:0 12px;font-size:13px">Editar</button>
-    <button class="del" type="button" data-ag-close="1" aria-label="Fechar" style="min-width:32px;min-height:32px">×</button>
-   </div>
-  </div>`;
+  box.innerHTML=`<div class="card" style="margin-top:12px;border-color:var(--g)"><div class="row" style="align-items:flex-start"><i class="dot" style="background:${col[TY[it.type][1]]};margin-top:7px"></i><div style="flex:1;min-width:0"><div class="tt">${esc(it.title)}</div><div class="cap">${TY[it.type][0]} · ${periodLabel(it.start)} · <b>${it.start}–${it.end}</b> (${fh(dur(it))})</div><div class="cap">Dias: ${dlab2(it.days)}</div></div><button class="btn s" type="button" data-ag-edit="${it.id}" style="height:36px;padding:0 12px;font-size:13px">Editar</button><button class="del" type="button" data-ag-close="1" aria-label="Fechar" style="min-width:32px;min-height:32px">×</button></div></div>`;
  }else if(selAgBlock.kind==="study"){
   const P=plan(),day=P.days.find(d=>d.wd===selAgBlock.wd);
   if(!day||!day.study){selAgBlock=null;box.innerHTML="";return}
-  box.innerHTML=`<div class="card" style="margin-top:12px;border-color:var(--sage)">
-   <div class="row">
-    <div style="flex:1">
-     <div class="tt">Estudo sugerido · ${dn[day.wd]} (${fd(day.ymd)})</div>
-     <div class="cap">Total alocado: <b>${fh(day.study)}</b></div>
-     <div style="margin-top:6px;font-size:14px">${day.blocks.map(b=>`• ${esc(b.t)} (${esc(b.s)}): <b>${fh(b.h)}</b>`).join("<br>")}</div>
-    </div>
-    <button class="del" type="button" data-ag-close="1" aria-label="Fechar" style="min-width:32px;min-height:32px">×</button>
-   </div>
-  </div>`;
+  box.innerHTML=`<div class="card" style="margin-top:12px;border-color:var(--sage)"><div class="row"><div style="flex:1"><div class="tt">Estudo sugerido · ${dn[day.wd]} (${fd(day.ymd)})</div><div class="cap">Total alocado: <b>${fh(day.study)}</b></div><div style="margin-top:6px;font-size:14px">${day.blocks.map(b=>`• ${esc(b.t)} (${esc(b.s)}): <b>${fh(b.h)}</b>`).join("<br>")}</div></div><button class="del" type="button" data-ag-close="1" aria-label="Fechar" style="min-width:32px;min-height:32px">×</button></div></div>`;
  }else if(selAgBlock.kind==="mday"){
   const key=selAgBlock.key,dtObj=new Date(key+"T00:00"),wd=(dtObj.getDay()+6)%7;
   const its=S.items.filter(x=>!x.off&&x.days.includes(wd)).sort((a,b)=>mins(a.start)-mins(b.start));
   const tks=S.tasks.filter(t=>t.due===key);
-  box.innerHTML=`<div class="card" style="margin-top:12px;border-color:var(--g)">
-   <div class="row" style="margin-bottom:6px">
-    <div class="tt">${dn[wd]}, ${fd(key)}</div>
-    <button class="del" type="button" data-ag-close="1" aria-label="Fechar" style="margin-left:auto;min-width:32px;min-height:32px">×</button>
-   </div>
-   ${its.map(x=>`<div class="tl"><i class="dot" style="background:${col[TY[x.type][1]]}"></i><span class="cap">${periodLabel(x.start)} · ${x.start}–${x.end}</span><span style="flex:1">${esc(x.title)}</span></div>`).join("")}
-   ${tks.map(t=>`<div class="tl"><i class="dot" style="background:var(--urg)"></i><span class="cap">Prazo</span><span style="flex:1">${esc(t.t)} (${esc(t.s)})</span></div>`).join("")}
-   ${(!its.length&&!tks.length)?'<div class="cap">Nenhum compromisso ou prazo neste dia.</div>':""}
-  </div>`;
+  box.innerHTML=`<div class="card" style="margin-top:12px;border-color:var(--g)"><div class="row" style="margin-bottom:6px"><div class="tt">${dn[wd]}, ${fd(key)}</div><button class="del" type="button" data-ag-close="1" aria-label="Fechar" style="margin-left:auto;min-width:32px;min-height:32px">×</button></div>${its.map(x=>`<div class="tl"><i class="dot" style="background:${col[TY[x.type][1]]}"></i><span class="cap">${periodLabel(x.start)} · ${x.start}–${x.end}</span><span style="flex:1">${esc(x.title)}</span></div>`).join("")}${tks.map(t=>`<div class="tl"><i class="dot" style="background:var(--urg)"></i><span class="cap">Prazo</span><span style="flex:1">${esc(t.t)} (${esc(t.s)})</span></div>`).join("")}${(!its.length&&!tks.length)?'<div class="cap">Nenhum compromisso ou prazo neste dia.</div>':""}</div>`;
  }
 }
 function agenda(v){curV=v;const P=plan(),el=document.getElementById("agendabox"),dv=v==="d"||v==="f";
@@ -666,39 +627,22 @@ function agenda(v){curV=v;const P=plan(),el=document.getElementById("agendabox")
  if(dv){document.getElementById("agendahint").style.display="none";if(v==="f")document.getElementById("fcard").open=true;rotina();return}
  if(v==="w"){
   const S0=360,E0=1380,SPAN=E0-S0;
-  el.innerHTML=`
-   <div class="period-bar">
-    <span class="period-pill"><i style="background:var(--attc)"></i>Manhã · 06h–12h</span>
-    <span class="period-pill"><i style="background:var(--sage)"></i>Tarde · 12h–18h</span>
-    <span class="period-pill"><i style="background:var(--mute)"></i>Noite · 18h–23h</span>
-   </div>
-   <div class="ag-shell">
-    <div class="week-wrap">
-     <div class="w-axis">
-      <div class="w-mark" style="top:0%"><span class="w-badge m">Manhã</span><br>06:00</div>
-      <div class="w-mark" style="top:35.3%"><span class="w-badge t">Tarde</span><br>12:00</div>
-      <div class="w-mark" style="top:70.6%"><span class="w-badge n">Noite</span><br>18:00</div>
-      <div class="w-mark" style="top:100%">23:00</div>
-     </div>
-     ${dn.map((n,wd)=>{
-      const day=P.days.find(d=>d.wd===wd);
-      const blks=day.its.map(x=>{
-       const s=Math.max(S0,Math.min(E0-20,mins(x.start)));
-       const e=Math.max(s+25,Math.min(E0,mins(x.end)));
-       const top=((s-S0)/SPAN*100).toFixed(1);
-       const hPct=Math.max(7.2,((e-s)/SPAN*100)).toFixed(1);
-       const isSel=selAgBlock&&selAgBlock.kind==="item"&&String(selAgBlock.id)===String(x.id);
-       const tip=`${x.title} • ${TY[x.type][0]} (${periodLabel(x.start)}: ${x.start}–${x.end})`;
-       return `<div class="blk abs ${isSel?"sel":""}" data-ag-item="${x.id}" data-tip="${esc(tip)}" style="top:${top}%;height:${hPct}%;background:${col[TY[x.type][1]]}"><span class="bt">${esc(x.title)}</span><span class="bh">${x.start}–${x.end}</span></div>`;
-      }).join("");
-      const stSel=selAgBlock&&selAgBlock.kind==="study"&&selAgBlock.wd===wd;
-      const stTip=`Estudo sugerido (${dn[wd]}): ${fh(day.study)} — ${day.blocks.map(b=>b.t).join(", ")}`;
-      const stBlk=day.study>0?`<div class="blk st ${stSel?"sel":""}" data-ag-study="${wd}" data-tip="${esc(stTip)}">Estudo ${fh(day.study)}</div>`:"";
-      return `<div class="day ${day.n===0?"today":""}"><div class="day-hd"><b>${n}</b><small>${day.dt.getDate()}</small></div><div class="day-grid">${blks}</div>${stBlk}</div>`;
-     }).join("")}
-    </div>
-   </div>
-   <div id="agdetail"></div>`;
+  el.innerHTML=`<div class="period-bar"><span class="period-pill"><i style="background:var(--attc)"></i>Manhã · 06h–12h</span><span class="period-pill"><i style="background:var(--sage)"></i>Tarde · 12h–18h</span><span class="period-pill"><i style="background:var(--mute)"></i>Noite · 18h–23h</span></div><div class="ag-shell"><div class="week-wrap"><div class="w-axis"><div class="w-mark" style="top:0%"><span class="w-badge m">Manhã</span><br>06:00</div><div class="w-mark" style="top:35.3%"><span class="w-badge t">Tarde</span><br>12:00</div><div class="w-mark" style="top:70.6%"><span class="w-badge n">Noite</span><br>18:00</div><div class="w-mark" style="top:100%">23:00</div></div>${dn.map((n,wd)=>{
+   const day=P.days.find(d=>d.wd===wd);
+   const blks=day.its.map(x=>{
+    const s=Math.max(S0,Math.min(E0-20,mins(x.start)));
+    const e=Math.max(s+25,Math.min(E0,mins(x.end)));
+    const top=((s-S0)/SPAN*100).toFixed(1);
+    const hPct=Math.max(7.2,((e-s)/SPAN*100)).toFixed(1);
+    const isSel=selAgBlock&&selAgBlock.kind==="item"&&String(selAgBlock.id)===String(x.id);
+    const tip=`${x.title} • ${TY[x.type][0]} (${periodLabel(x.start)}: ${x.start}–${x.end})`;
+    return `<div class="blk abs ${isSel?"sel":""}" data-ag-item="${x.id}" data-tip="${esc(tip)}" style="top:${top}%;height:${hPct}%;background:${col[TY[x.type][1]]}"><span class="bt">${esc(x.title)}</span><span class="bh">${x.start}–${x.end}</span></div>`;
+   }).join("");
+   const stSel=selAgBlock&&selAgBlock.kind==="study"&&selAgBlock.wd===wd;
+   const stTip=`Estudo sugerido (${dn[wd]}): ${fh(day.study)} — ${day.blocks.map(b=>b.t).join(", ")}`;
+   const stBlk=day.study>0?`<div class="blk st ${stSel?"sel":""}" data-ag-study="${wd}" data-tip="${esc(stTip)}">Estudo ${fh(day.study)}</div>`:"";
+   return `<div class="day ${day.n===0?"today":""}"><div class="day-hd"><b>${n}</b><small>${day.dt.getDate()}</small></div><div class="day-grid">${blks}</div>${stBlk}</div>`;
+  }).join("")}</div></div><div id="agdetail"></div>`;
   renderAgDetail();
  }else{
   const y=now.getFullYear(),m=now.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();
@@ -722,7 +666,6 @@ function agenda(v){curV=v;const P=plan(),el=document.getElementById("agendabox")
  document.getElementById("agendahint").textContent="Passe o mouse ou toque em qualquer bloco para ver detalhes e horários.";
 }
 
-/* Hover tooltip & Click selection na Agenda */
 const agTip=$("agtip");
 document.addEventListener("pointermove",e=>{
  const el=e.target.closest("[data-tip]");
@@ -738,30 +681,14 @@ document.addEventListener("pointerleave",()=>{if(agTip)agTip.style.display="none
 
 $("agendabox").addEventListener("click",e=>{
  const itEl=e.target.closest("[data-ag-item]");
- if(itEl){
-  selAgBlock=(selAgBlock&&selAgBlock.kind==="item"&&String(selAgBlock.id)===itEl.dataset.agItem)?null:{kind:"item",id:itEl.dataset.agItem};
-  agenda(curV);return;
- }
+ if(itEl){selAgBlock=(selAgBlock&&selAgBlock.kind==="item"&&String(selAgBlock.id)===itEl.dataset.agItem)?null:{kind:"item",id:itEl.dataset.agItem};agenda(curV);return}
  const stEl=e.target.closest("[data-ag-study]");
- if(stEl){
-  const wd=+stEl.dataset.agStudy;
-  selAgBlock=(selAgBlock&&selAgBlock.kind==="study"&&selAgBlock.wd===wd)?null:{kind:"study",wd};
-  agenda(curV);return;
- }
+ if(stEl){const wd=+stEl.dataset.agStudy;selAgBlock=(selAgBlock&&selAgBlock.kind==="study"&&selAgBlock.wd===wd)?null:{kind:"study",wd};agenda(curV);return}
  const mdEl=e.target.closest("[data-ag-mday]");
- if(mdEl){
-  selAgBlock={kind:"mday",key:mdEl.dataset.agMday};
-  agenda(curV);return;
- }
+ if(mdEl){selAgBlock={kind:"mday",key:mdEl.dataset.agMday};agenda(curV);return}
  const edBtn=e.target.closest("[data-ag-edit]");
- if(edBtn){
-  document.querySelector('#seg button[data-v="f"]').click();
-  startEditItem(edBtn.dataset.agEdit);
-  return;
- }
- if(e.target.closest("[data-ag-close]")){
-  selAgBlock=null;agenda(curV);return;
- }
+ if(edBtn){document.querySelector('#seg button[data-v="f"]').click();startEditItem(edBtn.dataset.agEdit);return}
+ if(e.target.closest("[data-ag-close]")){selAgBlock=null;agenda(curV);return}
 });
 document.getElementById("seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll("#seg button").forEach(x=>x.classList.toggle("on",x===b));agenda(b.dataset.v)});
 
@@ -790,25 +717,13 @@ function getItemConflicts(daysArr,startStr,endStr,ignoreId=null){
   const yDays=[...new Set((y.days||[]).map(Number))];
   const shared=dList.filter(d=>yDays.includes(d));
   if(!shared.length)return;
-  if(s1<mins(y.end)&&e1>mins(y.start)){
-   hits.push({item:y,days:shared});
-  }
+  if(s1<mins(y.end)&&e1>mins(y.start))hits.push({item:y,days:shared});
  });
  return hits;
 }
 function makeSlotHTML(idx,days=[],start="08:00",end="09:00",removable=false){
  const checks=dn.map((n,i)=>`<label><input type="checkbox" value="${i}" ${days.includes(i)?"checked":""}>${n}</label>`).join("");
- return `<div class="fslot" data-slot="${idx}" style="border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--bg);display:grid;gap:8px">
-  <div class="row" style="gap:6px;flex-wrap:wrap">
-   <span class="cap" style="font-weight:700;color:var(--ink)">Horário ${idx+1}</span>
-   <button class="pl" type="button" data-spreset="wd5" style="cursor:pointer;height:24px;font-size:12px">Seg–Sex</button>
-   <button class="pl" type="button" data-spreset="wknd" style="cursor:pointer;height:24px;font-size:12px">Fim de sem.</button>
-   <button class="pl" type="button" data-spreset="none" style="cursor:pointer;height:24px;font-size:12px">Limpar</button>
-   ${removable?`<button type="button" class="del" data-sdel="1" aria-label="Remover horário" title="Remover horário" style="margin-left:auto;min-width:28px;min-height:28px;font-size:18px">×</button>`:""}
-  </div>
-  <div class="dys">${checks}</div>
-  <div class="two"><input class="in sl-s" type="time" value="${start}" aria-label="Início"><input class="in sl-e" type="time" value="${end}" aria-label="Fim"></div>
- </div>`;
+ return `<div class="fslot" data-slot="${idx}" style="border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--bg);display:grid;gap:8px"><div class="row" style="gap:6px;flex-wrap:wrap"><span class="cap" style="font-weight:700;color:var(--ink)">Horário ${idx+1}</span><button class="pl" type="button" data-spreset="wd5" style="cursor:pointer;height:24px;font-size:12px">Seg–Sex</button><button class="pl" type="button" data-spreset="wknd" style="cursor:pointer;height:24px;font-size:12px">Fim de sem.</button><button class="pl" type="button" data-spreset="none" style="cursor:pointer;height:24px;font-size:12px">Limpar</button>${removable?`<button type="button" class="del" data-sdel="1" aria-label="Remover horário" title="Remover horário" style="margin-left:auto;min-width:28px;min-height:28px;font-size:18px">×</button>`:""}</div><div class="dys">${checks}</div><div class="two"><input class="in sl-s" type="time" value="${start}" aria-label="Início"><input class="in sl-e" type="time" value="${end}" aria-label="Fim"></div></div>`;
 }
 function readFormSlots(){
  return [...document.querySelectorAll("#fslots .fslot")].map(el=>({
@@ -881,19 +796,8 @@ document.getElementById("rotbox").addEventListener("click",e=>{const t=e.target,
   slotEl.querySelectorAll('input[type="checkbox"]').forEach(cb=>cb.checked=map.includes(+cb.value));
   updateFormConflictPreview();return;
  }
- if(sdel){
-  const cur=readFormSlots();
-  const idx=+sdel.closest(".fslot").dataset.slot;
-  cur.splice(idx,1);
-  renderFormSlots(cur);
-  updateFormConflictPreview();return;
- }
- if(t.id==="faddslot"){
-  const cur=readFormSlots();
-  cur.push({days:[],start:"14:00",end:"16:00"});
-  renderFormSlots(cur);
-  updateFormConflictPreview();return;
- }
+ if(sdel){const cur=readFormSlots();const idx=+sdel.closest(".fslot").dataset.slot;cur.splice(idx,1);renderFormSlots(cur);updateFormConflictPreview();return}
+ if(t.id==="faddslot"){const cur=readFormSlots();cur.push({days:[],start:"14:00",end:"16:00"});renderFormSlots(cur);updateFormConflictPreview();return}
  if(t.id==="fnewbtn"){resetItemForm();document.getElementById("imsg").textContent="";const fc=document.getElementById("fcard");fc.open=true;fc.scrollIntoView({behavior:"smooth",block:"center"});document.getElementById("ftitle").focus();return}
  if(tb){const it=S.items.find(x=>x.id==tb.dataset.tog);if(it){it.off=!it.off;save();renderAll()}return}
  if(eb){startEditItem(eb.dataset.edit);return}
@@ -908,13 +812,11 @@ document.getElementById("rotbox").addEventListener("click",e=>{const t=e.target,
   if(editItemId!=null){
    const item=S.items.find(x=>x.id==editItemId),sl=slots[0];
    if(item){item.type=tp;item.title=ti||TY[tp][0];item.days=sl.days;item.start=sl.start;item.end=sl.end;}
-   resetItemForm();
-   document.getElementById("imsg").textContent="Compromisso atualizado.";
+   resetItemForm();document.getElementById("imsg").textContent="Compromisso atualizado.";
   }else{
    const baseId=Date.now();
    slots.forEach((sl,i)=>S.items.push({id:baseId+i,type:tp,title:ti||TY[tp][0],days:sl.days,start:sl.start,end:sl.end}));
-   resetItemForm();
-   document.getElementById("imsg").textContent=slots.length>1?`${slots.length} horários adicionados para "${ti||TY[tp][0]}".`:"Compromisso adicionado.";
+   resetItemForm();document.getElementById("imsg").textContent=slots.length>1?`${slots.length} horários adicionados para "${ti||TY[tp][0]}".`:"Compromisso adicionado.";
   }
   save();renderAll();return;
  }
@@ -924,7 +826,7 @@ document.getElementById("rotbox").addEventListener("click",e=>{const t=e.target,
 document.getElementById("flim").addEventListener("change",e=>{S.limit=Math.min(16,Math.max(4,+e.target.value||10));save();renderAll()});
 document.getElementById("fslots").addEventListener("change",updateFormConflictPreview);
 
-/* Importação (Google Agenda .ics ou planilha .csv) */
+/* Importação */
 function parseICS(txt){const L=txt.replace(/\r?\n[ \t]/g,"").split(/\r?\n/);let cal="",ev=null;const out=[];
  for(const l of L){if(l.startsWith("X-WR-CALNAME"))cal=l.split(":").slice(1).join(":");
   else if(l==="BEGIN:VEVENT")ev={};
@@ -938,10 +840,7 @@ function parseCSV(txt){const rows=txt.split(/\r?\n/).filter(Boolean).map(r=>r.sp
  return rows.map(r=>{let dt=r[2]||"";const m=dt.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)dt=m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");return{t:r[0],s:r[1]||"Classroom",due:dt,e:+r[3]||0,w:+r[4]||0}}).filter(x=>x.t&&/^\d{4}-\d{2}-\d{2}$/.test(x.due))}
 function importar(list,courses=[]){let a=0,sk=0,ca=0;const today=ymd(addD(0));
  S.courses=S.courses||[];
- courses.forEach(cObj=>{
-  const cn=typeof cObj==="string"?cObj:(cObj&&cObj.name)||"";
-  if(cn&&!findCourseByName(cn)){ensureCourse(cn,{room:cObj.section||""});ca++}
- });
+ courses.forEach(cObj=>{const cn=typeof cObj==="string"?cObj:(cObj&&cObj.name)||"";if(cn&&!findCourseByName(cn)){ensureCourse(cn,{room:cObj.section||""});ca++}});
  const fromList=[...new Set(list.map(x=>x.s).filter(Boolean))];
  fromList.forEach(cn=>{if(cn!=="Classroom"&&!findCourseByName(cn)){ensureCourse(cn);ca++}});
  list.forEach(x=>{const ex=S.tasks.find(t=>(x.gid&&t.gid===x.gid)||(t.t===x.t&&t.due===x.due));
@@ -955,18 +854,14 @@ function importar(list,courses=[]){let a=0,sk=0,ca=0;const today=ymd(addD(0));
 document.getElementById("imp").onclick=()=>document.getElementById("file").click();
 document.getElementById("file").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;
  f.text().then(txt=>{const l=/\.ics$/i.test(f.name)?parseICS(txt):parseCSV(txt);document.getElementById("cls").textContent=l.length?importar(l):"Nenhuma atividade com data foi encontrada neste arquivo."}).catch(()=>{document.getElementById("cls").textContent="Não foi possível ler o arquivo."});e.target.value=""});
+
 /* Turmas e Notas */
 function resetCourseForm(){
  editCourseId=null;
  $("tsum").textContent="Cadastrar turma matriculada";
  $("csave").textContent="Salvar turma";
  $("ccancel").style.display="none";
- $("cname").value="";
- $("cprof").value="";
- $("croom").value="";
- $("cmax").value="100";
- $("cmin").value="60";
- $("cstatus").value="cursando";
+ $("cname").value="";$("cprof").value="";$("croom").value="";$("cmax").value="100";$("cmin").value="60";$("cstatus").value="cursando";
 }
 function startEditCourse(id){
  const c=S.courses.find(x=>String(x.id)===String(id));if(!c)return;
@@ -974,12 +869,7 @@ function startEditCourse(id){
  $("tsum").textContent="Editar turma";
  $("csave").textContent="Salvar alterações";
  $("ccancel").style.display="inline-block";
- $("cname").value=c.name||"";
- $("cprof").value=c.prof||"";
- $("croom").value=c.room||"";
- $("cmax").value=c.maxGrade||100;
- $("cmin").value=c.minGrade||60;
- $("cstatus").value=c.status||"cursando";
+ $("cname").value=c.name||"";$("cprof").value=c.prof||"";$("croom").value=c.room||"";$("cmax").value=c.maxGrade||100;$("cmin").value=c.minGrade||60;$("cstatus").value=c.status||"cursando";
  $("cmsg").textContent="";
  const tc=$("tcard");tc.open=true;tc.scrollIntoView({behavior:"smooth",block:"center"});
 }
@@ -988,27 +878,14 @@ function renderTurmas(){
  const cursando=S.courses.filter(c=>c.status!=="concluida").length;
  const allEval=S.tasks.filter(t=>t.grade!=null);
  const avgPct=allEval.length?Math.round(allEval.reduce((a,t)=>a+((+t.grade||0)/((+t.w||10)||1))*100,0)/allEval.length):null;
- statsEl.innerHTML=[
-  [S.courses.length,"Turmas"],
-  [cursando,"Cursando"],
-  [avgPct!=null?avgPct+"%":"—","Média notas"]
- ].map(([v,l])=>`<div class="card"><b>${v}</b><span class="cap">${l}</span></div>`).join("");
-
+ statsEl.innerHTML=[[S.courses.length,"Turmas"],[cursando,"Cursando"],[avgPct!=null?avgPct+"%":"—","Média notas"]].map(([v,l])=>`<div class="card"><b>${v}</b><span class="cap">${l}</span></div>`).join("");
  const groups=S.courses.map(c=>({course:c,name:c.name}));
  const knownNames=new Set(groups.map(g=>g.name.toLowerCase()));
- S.tasks.forEach(t=>{
-  const s=(t.s||"").trim();
-  if(s&&s!=="Sem disciplina"&&!knownNames.has(s.toLowerCase())){
-   knownNames.add(s.toLowerCase());
-   groups.push({course:null,name:s});
-  }
- });
-
+ S.tasks.forEach(t=>{const s=(t.s||"").trim();if(s&&s!=="Sem disciplina"&&!knownNames.has(s.toLowerCase())){knownNames.add(s.toLowerCase());groups.push({course:null,name:s})}});
  if(!groups.length){
   listEl.innerHTML='<div class="card cap" style="grid-column:1/-1">Nenhuma turma matriculada ainda. Clique em <b>+ Turma</b> acima para cadastrar suas disciplinas ou importe do Classroom na aba Perfil.</div>';
   return;
  }
-
  listEl.innerHTML=groups.map(({course,name})=>{
   const cTasks=S.tasks.filter(t=>(t.s||"").trim().toLowerCase()===name.toLowerCase()).sort((a,b)=>a.due<b.due?-1:1);
   const maxG=course?(+course.maxGrade||100):100;
@@ -1020,61 +897,8 @@ function renderTurmas(){
   const missing=Math.max(0,+(targetPts-earned).toFixed(2));
   const passed=earned>=targetPts&&targetPts>0;
   const metaInfo=course?[course.prof,course.room,course.status==="concluida"?"Concluída":"Cursando"].filter(Boolean).join(" · "):"Disciplina vinculada às tarefas";
-
-  const evalRows=cTasks.length?cTasks.map(t=>`
-   <div class="tl" style="gap:8px;flex-wrap:wrap">
-    <div style="flex:1;min-width:140px">
-     <div style="font-weight:500">${esc(t.t)}</div>
-     <div class="cap">${t.k==="prova"?"Prova":"Atividade"} · ${fd(t.due)} · vale ${t.w} pts</div>
-    </div>
-    <div class="row" style="gap:6px">
-     <input class="in" type="number" step="0.1" min="0" max="${t.w}" data-grade-id="${t.id}" value="${t.grade!=null?t.grade:""}" placeholder="Nota" aria-label="Nota de ${esc(t.t)}" style="width:74px;height:36px;padding:0 8px;font-size:14px">
-     <span class="cap">/ ${t.w}</span>
-     <button type="button" class="del" data-tdel="${t.id}" aria-label="Remover avaliação" title="Remover" style="min-width:32px;min-height:32px">×</button>
-    </div>
-   </div>`).join(""):'<div class="cap" style="padding:6px 0">Nenhuma prova ou atividade lançada nesta turma.</div>';
-
-  return `<div class="card" style="${course&&editCourseId===course.id?"border-color:var(--g);":""}">
-   <div class="row" style="align-items:flex-start;gap:8px">
-    <div style="flex:1;min-width:0">
-     <div class="tt">${esc(name)}</div>
-     <div class="cap">${esc(metaInfo)}</div>
-    </div>
-    ${course?`
-     <button class="pl" type="button" data-csched="${esc(name)}" title="Adicionar horário na Agenda" style="cursor:pointer;color:var(--g)">+ Horário</button>
-     <button type="button" class="del" data-cedit="${course.id}" aria-label="Editar turma" title="Editar turma" style="min-width:34px;min-height:34px"><svg class="i" style="width:18px;height:18px;pointer-events:none"><use href="#edit"/></svg></button>
-     <button type="button" class="del" data-cdel="${course.id}" aria-label="Remover turma" title="Remover turma" style="min-width:34px;min-height:34px">×</button>
-    `:`<button class="pl" type="button" data-cpromote="${esc(name)}" style="cursor:pointer;color:var(--g)">+ Matricular</button><button type="button" class="del" data-gdel="${esc(name)}" aria-label="Excluir disciplina" title="Excluir disciplina" style="min-width:34px;min-height:34px">×</button>`}
-   </div>
-
-   <div style="margin:12px 0;padding:10px 12px;background:var(--bg);border-radius:12px;border:1px solid var(--line)">
-    <div class="row">
-     <span style="font-weight:700;font-size:15px">${+earned.toFixed(2)} / ${maxG} pts</span>
-     <span class="tag ${passed?"t-o":"t-a"}" style="margin-left:auto;height:24px;font-size:12px">${passed?"Meta atingida":`Faltam ${missing} pts`}</span>
-    </div>
-    <div class="hbar" style="margin-top:8px"><i style="width:${pctOfMax}%;background:${passed?"var(--g)":"var(--attc)"}"></i></div>
-    <div class="cap" style="margin-top:4px">Meta: ${targetPts} pts (${minPct}%) · Avaliações lançadas somam ${weightSum} pts</div>
-   </div>
-
-   <div>${evalRows}</div>
-
-   <details style="margin-top:10px">
-    <summary class="cap" style="color:var(--g);font-weight:700">+ Adicionar avaliação ou nota</summary>
-    <div class="fgrid" data-add-eval-for="${esc(name)}">
-     <input class="in ev-t" placeholder="Nome (ex.: Prova 1, Trabalho)">
-     <div class="two">
-      <input class="in ev-d" type="date" value="${ymd(addD(7))}">
-      <select class="in ev-k"><option value="prova">Prova</option><option value="atividade">Atividade</option></select>
-     </div>
-     <div class="two">
-      <input class="in ev-w" type="number" step="0.5" min="0" placeholder="Valor (pts, ex.: 25)">
-      <input class="in ev-g" type="number" step="0.1" min="0" placeholder="Nota obtida (opcional)">
-     </div>
-     <input class="in ev-e" type="number" min="0" placeholder="Tempo de estudo (min, ex.: 120)">
-     <button class="btn ev-save" type="button" style="height:42px;font-size:15px">Salvar avaliação</button>
-    </div>
-   </details>
-  </div>`;
+  const evalRows=cTasks.length?cTasks.map(t=>`<div class="tl" style="gap:8px;flex-wrap:wrap"><div style="flex:1;min-width:140px"><div style="font-weight:500">${esc(t.t)}</div><div class="cap">${t.k==="prova"?"Prova":"Atividade"} · ${fd(t.due)} · vale ${t.w} pts</div></div><div class="row" style="gap:6px"><input class="in" type="number" step="0.1" min="0" max="${t.w}" data-grade-id="${t.id}" value="${t.grade!=null?t.grade:""}" placeholder="Nota" aria-label="Nota de ${esc(t.t)}" style="width:74px;height:36px;padding:0 8px;font-size:14px"><span class="cap">/ ${t.w}</span><button type="button" class="del" data-tdel="${t.id}" aria-label="Remover avaliação" title="Remover" style="min-width:32px;min-height:32px">×</button></div></div>`).join(""):'<div class="cap" style="padding:6px 0">Nenhuma prova ou atividade lançada nesta turma.</div>';
+  return `<div class="card" style="${course&&editCourseId===course.id?"border-color:var(--g);":""}"><div class="row" style="align-items:flex-start;gap:8px"><div style="flex:1;min-width:0"><div class="tt">${esc(name)}</div><div class="cap">${esc(metaInfo)}</div></div>${course?`<button class="pl" type="button" data-csched="${esc(name)}" title="Adicionar horário na Agenda" style="cursor:pointer;color:var(--g)">+ Horário</button><button type="button" class="del" data-cedit="${course.id}" aria-label="Editar turma" title="Editar turma" style="min-width:34px;min-height:34px"><svg class="i" style="width:18px;height:18px;pointer-events:none"><use href="#edit"/></svg></button><button type="button" class="del" data-cdel="${course.id}" aria-label="Remover turma" title="Remover turma" style="min-width:34px;min-height:34px">×</button>`:`<button class="pl" type="button" data-cpromote="${esc(name)}" style="cursor:pointer;color:var(--g)">+ Matricular</button><button type="button" class="del" data-gdel="${esc(name)}" aria-label="Excluir disciplina" title="Excluir disciplina" style="min-width:34px;min-height:34px">×</button>`}</div><div style="margin:12px 0;padding:10px 12px;background:var(--bg);border-radius:12px;border:1px solid var(--line)"><div class="row"><span style="font-weight:700;font-size:15px">${+earned.toFixed(2)} / ${maxG} pts</span><span class="tag ${passed?"t-o":"t-a"}" style="margin-left:auto;height:24px;font-size:12px">${passed?"Meta atingida":`Faltam ${missing} pts`}</span></div><div class="hbar" style="margin-top:8px"><i style="width:${pctOfMax}%;background:${passed?"var(--g)":"var(--attc)"}"></i></div><div class="cap" style="margin-top:4px">Meta: ${targetPts} pts (${minPct}%) · Avaliações lançadas somam ${weightSum} pts</div></div><div>${evalRows}</div><details style="margin-top:10px"><summary class="cap" style="color:var(--g);font-weight:700">+ Adicionar avaliação ou nota</summary><div class="fgrid" data-add-eval-for="${esc(name)}"><input class="in ev-t" placeholder="Nome (ex.: Prova 1, Trabalho)"><div class="two"><input class="in ev-d" type="date" value="${ymd(addD(7))}"><select class="in ev-k"><option value="prova">Prova</option><option value="atividade">Atividade</option></select></div><div class="two"><input class="in ev-w" type="number" step="0.5" min="0" placeholder="Valor (pts, ex.: 25)"><input class="in ev-g" type="number" step="0.1" min="0" placeholder="Nota obtida (opcional)"></div><input class="in ev-e" type="number" min="0" placeholder="Tempo de estudo (min, ex.: 120)"><button class="btn ev-save" type="button" style="height:42px;font-size:15px">Salvar avaliação</button></div></details></div>`;
  }).join("");
 }
 
@@ -1089,12 +913,8 @@ $("s-turmas").addEventListener("click",e=>{
   if(editCourseId!=null){
    const c=S.courses.find(x=>String(x.id)===String(editCourseId));
    if(c){
-    const oldNm=c.name;
-    c.name=nm;c.prof=prof;c.room=room;c.maxGrade=maxGrade;c.minGrade=minGrade;c.status=status;
-    if(oldNm!==nm){
-     S.tasks.forEach(tk=>{if((tk.s||"").toLowerCase()===oldNm.toLowerCase())tk.s=nm});
-     S.mats.forEach(mt=>{if((mt.s||"").toLowerCase()===oldNm.toLowerCase())mt.s=nm});
-    }
+    const oldNm=c.name;c.name=nm;c.prof=prof;c.room=room;c.maxGrade=maxGrade;c.minGrade=minGrade;c.status=status;
+    if(oldNm!==nm){S.tasks.forEach(tk=>{if((tk.s||"").toLowerCase()===oldNm.toLowerCase())tk.s=nm});S.mats.forEach(mt=>{if((mt.s||"").toLowerCase()===oldNm.toLowerCase())mt.s=nm})}
    }
    resetCourseForm();$("cmsg").textContent="Turma atualizada.";
   }else{
@@ -1130,32 +950,19 @@ $("s-turmas").addEventListener("click",e=>{
  const cs=t.closest("[data-csched]");if(cs){
   document.querySelector('nav button[data-k="agenda"]').click();
   document.querySelector('#seg button[data-v="f"]').click();
-  resetItemForm();
-  $("ftype").value="aula";
-  $("ftitle").value=cs.dataset.csched;
-  const fc=$("fcard");fc.open=true;fc.scrollIntoView({behavior:"smooth",block:"center"});
-  return;
+  resetItemForm();$("ftype").value="aula";$("ftitle").value=cs.dataset.csched;
+  const fc=$("fcard");fc.open=true;fc.scrollIntoView({behavior:"smooth",block:"center"});return;
  }
- const td=t.closest("[data-tdel]");if(td){
-  S.tasks=S.tasks.filter(x=>String(x.id)!==String(td.dataset.tdel));
-  save();renderAll();return;
- }
+ const td=t.closest("[data-tdel]");if(td){S.tasks=S.tasks.filter(x=>String(x.id)!==String(td.dataset.tdel));save();renderAll();return}
  const evBtn=t.closest(".ev-save");if(evBtn){
-  const box=evBtn.closest("[data-add-eval-for]");
-  const subj=box.dataset.addEvalFor;
-  const title=box.querySelector(".ev-t").value.trim();
-  const due=box.querySelector(".ev-d").value||ymd(addD(7));
-  const kind=box.querySelector(".ev-k").value;
-  const w=+box.querySelector(".ev-w").value||10;
-  const gRaw=box.querySelector(".ev-g").value;
-  const grade=gRaw!==""?+gRaw:null;
-  const est=+box.querySelector(".ev-e").value||60;
+  const box=evBtn.closest("[data-add-eval-for]"),subj=box.dataset.addEvalFor,title=box.querySelector(".ev-t").value.trim();
+  const due=box.querySelector(".ev-d").value||ymd(addD(7)),kind=box.querySelector(".ev-k").value,w=+box.querySelector(".ev-w").value||10;
+  const gRaw=box.querySelector(".ev-g").value,grade=gRaw!==""?+gRaw:null,est=+box.querySelector(".ev-e").value||60;
   if(!title)return;
   S.tasks.push({id:Date.now(),t:title,s:subj,due,e:est,w,grade,k:kind,done:grade!=null});
   save();renderAll();return;
  }
 });
-
 $("s-turmas").addEventListener("change",e=>{
  const inp=e.target.closest("[data-grade-id]");if(!inp)return;
  const tk=S.tasks.find(x=>String(x.id)===String(inp.dataset.gradeId));if(!tk)return;
@@ -1164,16 +971,27 @@ $("s-turmas").addEventListener("change",e=>{
  save();renderAll();
 });
 
-/* Materiais */
+/* ================= ABA MATERIAIS (CORRIGIDA) ================= */
 const MK={conteudo:["Conteúdo","var(--c-fac)"],exercicio:["Exercício","var(--terra)"],resumo:["Resumo","var(--c-tra)"],link:["Link","var(--sage)"],anexo:["Anexo","var(--g)"]};
 if(!Array.isArray(S.mats))S.mats=[];
-S.mats=S.mats.filter(m=>m&&typeof m==="object").map((m,idx)=>({id:m.id||Date.now()+idx,k:MK[m.k]?m.k:"conteudo",s:String(m.s||"Geral").trim()||"Geral",t:String(m.t||"Material sem título"),b:String(m.b||""),url:String(m.url||""),file:m.file||null,a:m.a!=null?String(m.a):undefined,st:m.st||undefined}));
+S.mats=S.mats.filter(m=>m&&typeof m==="object").map((m,idx)=>({
+ id:m.id||Date.now()+idx,
+ k:MK[m.k]?m.k:"conteudo",
+ s:String(m.s||"Geral").trim()||"Geral",
+ t:String(m.t||"Material sem título"),
+ b:String(m.b||""),
+ url:String(m.url||""),
+ file:m.file||null,
+ a:m.a!=null?String(m.a):undefined,
+ st:m.st||undefined
+}));
 let mSub="Todas",mQ="",prac=null,pendingFile=null;
 const blobCache=new Map(),hydratingIds=new Set(),missingFileIds=new Set();
 const normUrl=u=>{const s=String(u||"").trim();if(!s)return"";return /^https?:\/\//i.test(s)?s:"https://"+s};
 const fmtBytes=n=>!n?"":n<1024?n+" B":n<1048576?Math.round(n/1024)+" KB":(n/1048576).toFixed(1)+" MB";
 const fileExt=nm=>{const p=String(nm||"").split(".");return p.length>1?p.pop().toUpperCase().slice(0,5):"ARQ"};
 const normSubj=s=>String(s||"").trim().toLowerCase();
+
 function allSubjects(){
  const seen=new Set(),out=[];
  [...(S.courses||[]).map(courseName),...S.tasks.map(t=>t.s),...S.mats.map(m=>m.s)].forEach(raw=>{
@@ -1184,6 +1002,7 @@ function allSubjects(){
  });
  return out;
 }
+
 function hydrateMatFiles(){
  S.mats.forEach(m=>{
   const idStr=String(m.id);
@@ -1192,8 +1011,7 @@ function hydrateMatFiles(){
   matDB.get(m.id).then(rec=>{
    hydratingIds.delete(idStr);
    if(!rec){missingFileIds.add(idStr);mats();return}
-   const url=URL.createObjectURL(rec);
-   blobCache.set(idStr,url);
+   blobCache.set(idStr,URL.createObjectURL(rec));
    mats();
   }).catch(()=>{
    hydratingIds.delete(idStr);
@@ -1202,6 +1020,7 @@ function hydrateMatFiles(){
   });
  });
 }
+
 function mats(){
  const listEl=$("mlist");if(!listEl)return;
  S.mats=Array.isArray(S.mats)?S.mats:[];
@@ -1245,20 +1064,23 @@ function mats(){
     </div>
    </div>`:"";
   const stOk=(m.st&&m.st.ok)||0,stN=(m.st&&m.st.n)||0;
-  return `<div class="card"><div class="row"><span class="pl"><i class="dot" style="background:${K[1]}"></i>${K[0]}</span><span class="cap">${esc(m.s)}</span><button type="button" class="del" data-mdel="${m.id}" aria-label="Remover" style="margin-left:auto">×</button></div><div class="tt" style="margin:6px 0 4px">${esc(m.t)}</div>${bodyTxt?`<div class="pre">${esc(bodyTxt)}</div>`:""}${linkCard}${fileCard}${m.k==="exercicio"?`<details><summary class="cap" style="margin-top:8px">Ver resposta · acertos ${stOk}/${stN}</summary><div class="pre ans">${esc(m.a||"Sem gabarito cadastrado.")}</div></details>`:""}</div>`}).join("")||`<div class="card cap" style="grid-column:1/-1">${S.mats.length?"Nenhum material corresponde ao filtro ou busca atual. Clique em <b>Todas</b> acima para ver toda a base.":"Nenhum material cadastrado ainda. Use o formulário abaixo para adicionar conteúdos, links ou anexos."}</div>`;
+  return `<div class="card"><div class="row"><span class="pl"><i class="dot" style="background:${K[1]}"></i>${K[0]}</span><span class="cap">${esc(m.s)}</span><button type="button" class="del" data-mdel="${m.id}" aria-label="Remover" style="margin-left:auto">×</button></div><div class="tt" style="margin:6px 0 4px">${esc(m.t)}</div>${bodyTxt?`<div class="pre">${esc(bodyTxt)}</div>`:""}${linkCard}${fileCard}${m.k==="exercicio"?`<details><summary class="cap" style="margin-top:8px">Ver resposta · acertos ${stOk}/${stN}</summary><div class="pre ans">${esc(m.a||"Sem gabarito cadastrado.")}</div></details>`:""}</div>`;
+ }).join("")||`<div class="card cap" style="grid-column:1/-1">${S.mats.length?"Nenhum material corresponde ao filtro ou busca atual. Clique em <b>Todas</b> acima para ver toda a base.":"Nenhum material cadastrado ainda. Use o formulário abaixo para adicionar conteúdos, links ou anexos."}</div>`;
  hydrateMatFiles();
- drawPrac()}
+ drawPrac();
+}
 
 function drawPrac(){
  const el=$("pracbox");if(!el)return;
  if(!prac){el.innerHTML="";return}
  if(prac.i>=prac.q.length){el.innerHTML=`<div class="card" style="text-align:center"><div class="big">${prac.ok}/${prac.q.length}</div><div class="cap" style="margin-bottom:12px">Simulado concluído</div><button type="button" class="btn" data-m="end">Fechar</button></div>`;return}
  const q=prac.q[prac.i];
- el.innerHTML=`<div class="card" style="border-color:var(--sage)"><div class="cap">Questão ${prac.i+1} de ${prac.q.length} · ${esc(q.s)}</div><div class="tt" style="margin:4px 0">${esc(q.t)}</div><div class="pre">${esc(q.b)}</div>${prac.show?`<div class="pre ans"><b>Resposta</b><br>${esc(q.a||"Sem gabarito cadastrado.")}</div><div class="two" style="margin-top:12px"><button type="button" class="btn s" data-m="no">Errei</button><button type="button" class="btn" data-m="yes">Acertei</button></div>`:`<textarea class="in" rows="3" placeholder="Rascunhe sua resposta" style="margin:12px 0 8px"></textarea><button type="button" class="btn" data-m="show" style="width:100%">Ver resposta</button>`}<button type="button" class="btn s" data-m="end" style="width:100%;margin-top:8px;height:40px">Encerrar</button></div>`}
+ el.innerHTML=`<div class="card" style="border-color:var(--sage)"><div class="cap">Questão ${prac.i+1} de ${prac.q.length} · ${esc(q.s)}</div><div class="tt" style="margin:4px 0">${esc(q.t)}</div><div class="pre">${esc(q.b)}</div>${prac.show?`<div class="pre ans"><b>Resposta</b><br>${esc(q.a||"Sem gabarito cadastrado.")}</div><div class="two" style="margin-top:12px"><button type="button" class="btn s" data-m="no">Errei</button><button type="button" class="btn" data-m="yes">Acertei</button></div>`:`<textarea class="in" rows="3" placeholder="Rascunhe sua resposta" style="margin:12px 0 8px"></textarea><button type="button" class="btn" data-m="show" style="width:100%">Ver resposta</button>`}<button type="button" class="btn s" data-m="end" style="width:100%;margin-top:8px;height:40px">Encerrar</button></div>`;
+}
 
 function setPendingFile(f){
  if(!f)return;
- if(f.size>25*1024*1024){$("mmsg").textContent="Arquivo acima de 25 MB. Para arquivos muito pesados, cole o link do Drive acima.";return}
+ if(f.size>25*1024*1024){$("mmsg").style.color="var(--urg)";$("mmsg").textContent="Arquivo acima de 25 MB. Para arquivos muito pesados, cole o link do Drive acima.";return}
  pendingFile=f;
  $("mfileinfo").textContent=`Pronto para salvar: ${f.name} (${fmtBytes(f.size)})`;
  $("mfileclear").style.display="inline-flex";
@@ -1343,7 +1165,7 @@ async function saveNewMaterial(){
  $("mlist").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 
-$("mform").addEventListener("submit",e=>{e.preventDefault();saveNewMaterial()});
+$("madd").addEventListener("click",saveNewMaterial);
 
 function buildPracticeFromBase(){
  const pool=S.mats.filter(m=>mSub==="Todas"||normSubj(m.s)===normSubj(mSub));
@@ -1354,10 +1176,7 @@ function buildPracticeFromBase(){
  }
  const generated=[];
  const existingEx=pool.filter(m=>m.k==="exercicio");
- existingEx.forEach(ex=>{
-  if(!ex.st)ex.st={ok:0,n:0};
-  generated.push(ex);
- });
+ existingEx.forEach(ex=>{if(!ex.st)ex.st={ok:0,n:0};generated.push(ex)});
  const notes=pool.filter(m=>m.k!=="exercicio");
  notes.forEach((item,idx)=>{
   const txt=(item.b||"").trim();
@@ -1366,32 +1185,12 @@ function buildPracticeFromBase(){
    const keyLine=sentences[0];
    const words=keyLine.split(/\s+/);
    const prompt=words.length>6
-    ?`Com base em "${item.t}", complete ou explique o conceito central:
-"${words.slice(0,Math.ceil(words.length*0.65)).join(" ")} ..."`
-    :`Explique com suas palavras o ponto principal de "${item.t}":
-"${keyLine}"`;
-   generated.push({
-    id:"sim-"+item.id+"-"+idx,
-    k:"exercicio",
-    s:item.s,
-    t:`Revisão ativa · ${item.t}`,
-    b:prompt,
-    a:txt,
-    st:{ok:0,n:0},
-    ephemeral:true
-   });
+    ?`Com base em "${item.t}", complete ou explique o conceito central:\n"${words.slice(0,Math.ceil(words.length*0.65)).join(" ")} ..."`
+    :`Explique com suas palavras o ponto principal de "${item.t}":\n"${keyLine}"`;
+   generated.push({id:"sim-"+item.id+"-"+idx,k:"exercicio",s:item.s,t:`Revisão ativa · ${item.t}`,b:prompt,a:txt,st:{ok:0,n:0},ephemeral:true});
   }else{
    const ref=item.file?`arquivo "${item.file.name}"`:item.url?`link ${item.url}`:`material "${item.t}"`;
-   generated.push({
-    id:"sim-"+item.id+"-"+idx,
-    k:"exercicio",
-    s:item.s,
-    t:`Autoavaliação · ${item.t}`,
-    b:`Revise o ${ref} da disciplina ${item.s} e escreva os 3 pontos mais importantes que você lembra sem consultar.`,
-    a:`Consulte "${item.t}" (${item.file?item.file.name:item.url||"seu resumo"}) para conferir sua resposta.`,
-    st:{ok:0,n:0},
-    ephemeral:true
-   });
+   generated.push({id:"sim-"+item.id+"-"+idx,k:"exercicio",s:item.s,t:`Autoavaliação · ${item.t}`,b:`Revise o ${ref} da disciplina ${item.s} e escreva os 3 pontos mais importantes que você lembra sem consultar.`,a:`Consulte "${item.t}" (${item.file?item.file.name:item.url||"seu resumo"}) para conferir sua resposta.`,st:{ok:0,n:0},ephemeral:true});
   }
  });
  const shuffled=generated.sort((a,b)=>((a.st&&a.st.ok)||0)/(((a.st&&a.st.n)||1))-((b.st&&b.st.ok)||0)/(((b.st&&b.st.n)||1)));
@@ -1413,14 +1212,10 @@ async function openMatViewer(mid){
  modal.style.display="flex";
 
  let href=m.file.data||blobCache.get(String(m.id))||"";
- let rawBlob=null;
  if(!href){
   try{
-   rawBlob=await matDB.get(m.id);
-   if(rawBlob){
-    href=URL.createObjectURL(rawBlob);
-    blobCache.set(String(m.id),href);
-   }
+   const rawBlob=await matDB.get(m.id);
+   if(rawBlob){href=URL.createObjectURL(rawBlob);blobCache.set(String(m.id),href)}
   }catch(e){}
  }
  if(!href){
@@ -1451,18 +1246,11 @@ async function openMatViewer(mid){
    body.innerHTML=`<div style="text-align:center;padding:24px"><div class="tt" style="margin-bottom:8px">${esc(m.file.name)}</div><a class="btn" href="${href}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;text-decoration:none">Abrir em nova aba ↗</a></div>`;
   }
  }else{
-  body.innerHTML=`<div style="text-align:center;padding:24px;max-width:420px">
-   <div class="tt" style="margin-bottom:6px">${esc(m.file.name)}</div>
-   <div class="cap" style="margin-bottom:16px">Pré-visualização direta indisponível para este formato (${esc(ext.toUpperCase())}). Você pode abrir em nova aba ou baixar o arquivo.</div>
-   <div class="row" style="justify-content:center;gap:10px">
-    <a class="btn s" href="${href}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;text-decoration:none">Abrir em nova aba ↗</a>
-    <a class="btn" href="${href}" download="${esc(m.file.name)}" style="display:inline-flex;align-items:center;text-decoration:none">Baixar arquivo ↓</a>
-   </div>
-  </div>`;
+  body.innerHTML=`<div style="text-align:center;padding:24px;max-width:420px"><div class="tt" style="margin-bottom:6px">${esc(m.file.name)}</div><div class="cap" style="margin-bottom:16px">Pré-visualização direta indisponível para este formato (${esc(ext.toUpperCase())}). Você pode abrir em nova aba ou baixar o arquivo.</div><div class="row" style="justify-content:center;gap:10px"><a class="btn s" href="${href}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;text-decoration:none">Abrir em nova aba ↗</a><a class="btn" href="${href}" download="${esc(m.file.name)}" style="display:inline-flex;align-items:center;text-decoration:none">Baixar arquivo ↓</a></div></div>`;
  }
 }
-if($("mv-close"))$("mv-close").addEventListener("click",()=>{$("matviewer").style.display="none";$("mv-body").innerHTML=""});
-if($("matviewer"))$("matviewer").addEventListener("click",e=>{if(e.target.id==="matviewer"){$("matviewer").style.display="none";$("mv-body").innerHTML=""}});
+$("mv-close").addEventListener("click",()=>{$("matviewer").style.display="none";$("mv-body").innerHTML=""});
+$("matviewer").addEventListener("click",e=>{if(e.target.id==="matviewer"){$("matviewer").style.display="none";$("mv-body").innerHTML=""}});
 document.addEventListener("keydown",e=>{const mv=$("matviewer");if(e.key==="Escape"&&mv&&mv.style.display==="flex"){mv.style.display="none";$("mv-body").innerHTML=""}});
 
 $("s-materiais").addEventListener("click",e=>{
@@ -1491,16 +1279,10 @@ $("s-materiais").addEventListener("click",e=>{
  }
  if(b.id==="mprac"){
   const q=S.mats.filter(m=>m.k==="exercicio"&&(mSub==="Todas"||normSubj(m.s)===normSubj(mSub))).map(x=>{if(!x.st)x.st={ok:0,n:0};return x}).sort((x,y)=>x.st.ok/(x.st.n||1)-y.st.ok/(y.st.n||1));
-  if(!q.length){
-   buildPracticeFromBase();
-   return;
-  }
+  if(!q.length){buildPracticeFromBase();return}
   prac={q,i:0,ok:0,show:false};drawPrac();$("pracbox").scrollIntoView({behavior:"smooth",block:"nearest"});return;
  }
- if(b.id==="mgenbase"){
-  buildPracticeFromBase();
-  return;
- }
+ if(b.id==="mgenbase"){buildPracticeFromBase();return}
  if(b.id==="ggo")gerar();
 });
 $("mq").addEventListener("input",e=>{mQ=e.target.value.trim().toLowerCase();mats()});
@@ -1515,7 +1297,7 @@ async function gerar(){const s=$("gs").value.trim()||"Geral",tp=$("gt").value.tr
  catch(err){g.textContent="Não foi possível gerar agora. Tente de novo ou adicione manualmente."}}
 try{if(window.claude&&typeof claude.use==="function")claude.use("sample").then(s=>{if(s)$("mgen").style.display="block"}).catch(()=>{})}catch(e){}
 
-/* Foco (inicializado ANTES de renderAll para evitar ReferenceError) */
+/* Foco (inicializado antes de renderAll) */
 let subs=allSubjects();if(!subs.length)subs=["Estudo geral"];
 const logm=S.logm||(S.logm={});let cur=subs[0];
 function syncFocoSubs(){
@@ -1527,38 +1309,27 @@ function syncFocoSubs(){
  if(el)el.innerHTML=subs.map(s=>`<button type="button" class="${s===cur?"on":""}">${esc(s)}</button>`).join("");
  if(document.getElementById("log"))renderLog();
 }
-document.getElementById("subj").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cur=b.textContent;document.querySelectorAll("#subj button").forEach(x=>x.classList.toggle("on",x===b));});
-function renderLog(){const t=Object.values(logm).reduce((a,b)=>a+b,0)||1;document.getElementById("log").innerHTML=subs.map(s=>`<div style="margin-bottom:10px"><div class="row"><span>${esc(s)}</span><span class="cap" style="margin-left:auto">${logm[s]||0} min</span></div><div class="hbar"><i style="width:${(logm[s]||0)/t*100}%"></i></div></div>`).join("");}
+document.getElementById("subj").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cur=b.textContent;document.querySelectorAll("#subj button").forEach(x=>x.classList.toggle("on",x===b))});
+function renderLog(){const t=Object.values(logm).reduce((a,b)=>a+b,0)||1;document.getElementById("log").innerHTML=subs.map(s=>`<div style="margin-bottom:10px"><div class="row"><span>${esc(s)}</span><span class="cap" style="margin-left:auto">${logm[s]||0} min</span></div><div class="hbar"><i style="width:${(logm[s]||0)/t*100}%"></i></div></div>`).join("")}
 syncFocoSubs();
 let brk=false,left=1500,tot2=1500,run=false,tm=null,acc=0;
 const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
-function paint(){document.getElementById("time").textContent=fmt(left);document.getElementById("prog").style.strokeDashoffset=653.5*(1-left/tot2);document.getElementById("prog").style.stroke=brk?"var(--terra)":"var(--g)";document.getElementById("mode").textContent=brk?"Pausa de 5 min":"Estudo";document.getElementById("skip").textContent=brk?"Estudo":"Pausa";document.getElementById("go").innerHTML=ico(run?"pause":"play");}
-function setMode(b){brk=b;tot2=left=b?300:1500;paint();}
-function tick(){left--;if(!brk){acc++;if(acc===60){acc=0;logm[cur]=(logm[cur]||0)+1;save();renderLog();}}if(left<=0){stop();setMode(!brk);}else paint();}
-function stop(){run=false;clearInterval(tm);paint();}
-document.getElementById("go").onclick=()=>{if(run)stop();else{run=true;tm=setInterval(tick,1000);paint();}};
-document.getElementById("reset").onclick=()=>{stop();setMode(false);};
-document.getElementById("skip").onclick=()=>{stop();setMode(!brk);};
+function paint(){document.getElementById("time").textContent=fmt(left);document.getElementById("prog").style.strokeDashoffset=653.5*(1-left/tot2);document.getElementById("prog").style.stroke=brk?"var(--terra)":"var(--g)";document.getElementById("mode").textContent=brk?"Pausa de 5 min":"Estudo";document.getElementById("skip").textContent=brk?"Estudo":"Pausa";document.getElementById("go").innerHTML=ico(run?"pause":"play")}
+function setMode(b){brk=b;tot2=left=b?300:1500;paint()}
+function tick(){left--;if(!brk){acc++;if(acc===60){acc=0;logm[cur]=(logm[cur]||0)+1;save();renderLog()}}if(left<=0){stop();setMode(!brk)}else paint()}
+function stop(){run=false;clearInterval(tm);paint()}
+document.getElementById("go").onclick=()=>{if(run)stop();else{run=true;tm=setInterval(tick,1000);paint()}};
+document.getElementById("reset").onclick=()=>{stop();setMode(false)};
+document.getElementById("skip").onclick=()=>{stop();setMode(!brk)};
 paint();
 
 /* Login e Perfil */
 function renderCourses(){const el=$("pcourses");if(!el)return;const cs=S.courses||[];el.innerHTML=cs.length?cs.map(c=>`<span class="pl"><i class="dot" style="background:var(--c-fac)"></i>${esc(courseName(c))}</span>`).join(""):""}
 function applyUser(){greetUser();$("pname").textContent=S.name||"Estudante";$("pmail").textContent=S.email||"";renderCourses()}
 function enter(n,e){S.name=n;S.email=e||"";save();$("login").style.display="none";applyUser()}
-$("peditbtn").onclick=()=>{
- $("pnamein").value=S.name||"";
- $("peditbox").style.display="block";
- $("pnamein").focus();
-};
+$("peditbtn").onclick=()=>{$("pnamein").value=S.name||"";$("peditbox").style.display="block";$("pnamein").focus()};
 $("pcancel").onclick=()=>{$("peditbox").style.display="none"};
-function saveProfileName(){
- const v=$("pnamein").value.trim();
- if(!v)return;
- S.name=v;
- save();
- applyUser();
- $("peditbox").style.display="none";
-}
+function saveProfileName(){const v=$("pnamein").value.trim();if(!v)return;S.name=v;save();applyUser();$("peditbox").style.display="none"}
 $("psave").onclick=saveProfileName;
 $("pnamein").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();saveProfileName()}else if(e.key==="Escape"){$("peditbox").style.display="none"}});
 
@@ -1580,20 +1351,11 @@ function hasClassroomScope(r){
 }
 function gtoken(cb,fail,opts={}){
  if(!GOOGLE_OK){fail("Cole o ID do cliente no início do script (GOOGLE_CLIENT_ID).");return}
- if(window.__gsiErr||!window.google||!google.accounts){fail("O login do Google não carregou. Verifique a conexão ou use 'Continuar sem Google'.");return}
+ if(window.__gsiErr||!window.google||!google.accounts){fail("O login do Google não carregou. Use 'Continuar sem Google'.");return}
  if(gTok&&Date.now()<gExp-60000&&(!opts.classroom||gOk)){cb(gTok);return}
  const tc=google.accounts.oauth2.initTokenClient({
-  client_id:GOOGLE_CLIENT_ID,
-  scope:GSCOPE,
-  include_granted_scopes:true,
-  callback:r=>{
-   if(r.error||!r.access_token){fail("O Google não autorizou o acesso ("+(r.error||"sem token")+").");return}
-   gTok=r.access_token;
-   gExp=Date.now()+(+r.expires_in||3600)*1000;
-   gOk=hasClassroomScope(r);
-   gForce=!gOk;
-   cb(gTok);
-  },
+  client_id:GOOGLE_CLIENT_ID,scope:GSCOPE,include_granted_scopes:true,
+  callback:r=>{if(r.error||!r.access_token){fail("O Google não autorizou o acesso ("+(r.error||"sem token")+").");return}gTok=r.access_token;gExp=Date.now()+(+r.expires_in||3600)*1000;gOk=hasClassroomScope(r);gForce=!gOk;cb(gTok)},
   error_callback:e=>fail(e&&e.type==="popup_closed"?"A janela do Google foi fechada.":"Não foi possível abrir o login do Google. Permita pop-ups neste site.")
  });
  tc.requestAccessToken((opts.forceConsent||gForce)?{prompt:"consent"}:{});
@@ -1602,55 +1364,11 @@ async function gget(url,tok){const r=await fetch(url,{headers:{Authorization:"Be
 async function gclass(tok){
   const out=[],B="https://classroom.googleapis.com/v1/courses";
   let cs=[],pt="";
-  do{
-    const j=await gget(B+"?pageSize=100"+(pt?"&pageToken="+pt:""),tok);
-    cs=cs.concat((j.courses||[]).filter(c=>c.courseState!=="ARCHIVED"&&c.courseState!=="DECLINED"));
-    pt=j.nextPageToken||"";
-  }while(pt);
-
+  do{const j=await gget(B+"?pageSize=100"+(pt?"&pageToken="+pt:""),tok);cs=cs.concat((j.courses||[]).filter(c=>c.courseState!=="ARCHIVED"&&c.courseState!=="DECLINED"));pt=j.nextPageToken||""}while(pt);
   for(const c of cs){
     const sub={};
-    try{
-      let p="";
-      do{
-        const j=await gget(`${B}/${c.id}/courseWork/-/studentSubmissions?userId=me&pageSize=100`+(p?"&pageToken="+p:""),tok);
-        (j.studentSubmissions||[]).forEach(s=>{
-          sub[s.courseWorkId]={
-            state:s.state,
-            grade:s.assignedGrade??s.draftGrade??null
-          };
-        });
-        p=j.nextPageToken||"";
-      }while(p);
-    }catch(e){}
-
-    try{
-      let p="";
-      do{
-        const j=await gget(`${B}/${c.id}/courseWork?pageSize=100`+(p?"&pageToken="+p:""),tok);
-        (j.courseWork||[]).forEach(w=>{
-          let dueStr;
-          if(w.dueDate){
-            const d=w.dueDate,t=w.dueTime;
-            const dt=t?new Date(Date.UTC(d.year,d.month-1,d.day,t.hours||0,t.minutes||0)):new Date(d.year,d.month-1,d.day);
-            dueStr=ymd(dt);
-          }else{
-            dueStr=ymd(addD(7));
-          }
-          const infoSub=sub[w.id]||{};
-          out.push({
-            gid:c.id+":"+w.id,
-            t:w.title||"Atividade",
-            s:c.name||"Classroom",
-            due:dueStr,
-            w:w.maxPoints||10,
-            grade:infoSub.grade,
-            done:infoSub.state==="TURNED_IN"||infoSub.state==="RETURNED"
-          });
-        });
-        p=j.nextPageToken||"";
-      }while(p);
-    }catch(e){}
+    try{let p="";do{const j=await gget(`${B}/${c.id}/courseWork/-/studentSubmissions?userId=me&pageSize=100`+(p?"&pageToken="+p:""),tok);(j.studentSubmissions||[]).forEach(s=>{sub[s.courseWorkId]={state:s.state,grade:s.assignedGrade??s.draftGrade??null}});p=j.nextPageToken||""}while(p)}catch(e){}
+    try{let p="";do{const j=await gget(`${B}/${c.id}/courseWork?pageSize=100`+(p?"&pageToken="+p:""),tok);(j.courseWork||[]).forEach(w=>{let dueStr;if(w.dueDate){const d=w.dueDate,t=w.dueTime;const dt=t?new Date(Date.UTC(d.year,d.month-1,d.day,t.hours||0,t.minutes||0)):new Date(d.year,d.month-1,d.day);dueStr=ymd(dt)}else{dueStr=ymd(addD(7))}const infoSub=sub[w.id]||{};out.push({gid:c.id+":"+w.id,t:w.title||"Atividade",s:c.name||"Classroom",due:dueStr,w:w.maxPoints||10,grade:infoSub.grade,done:infoSub.state==="TURNED_IN"||infoSub.state==="RETURNED"})});p=j.nextPageToken||""}while(p)}catch(e){}
   }
   return {items:out,courses:cs.filter(c=>c.name).map(c=>({name:c.name,section:c.section||c.room||""}))};
 }
@@ -1660,22 +1378,17 @@ function gimport(){const m=$("cls");
   m.textContent="Buscando turmas e atividades do Classroom...";
   try{
    const res=await gclass(tok);
-   if(!res.courses.length&&!res.items.length){
-    m.innerHTML='Nenhuma turma encontrada nesta conta do Classroom. Nenhum compromisso ou turma foi adicionado — <a href="#" id="goTurmasErr">cadastre manualmente na aba Turmas</a>.';
-    return;
-   }
+   if(!res.courses.length&&!res.items.length){m.innerHTML='Nenhuma turma encontrada nesta conta do Classroom. <a href="#" id="goTurmasErr">Cadastre manualmente na aba Turmas</a>.';return}
    m.textContent=importar(res.items,res.courses);
   }
   catch(e){const r=String(e.reason||""),d=[e.reason,e.apiMsg].filter(Boolean).join(": ").slice(0,200);
    const baseErr=e.status===403?(/SERVICE_DISABLED/.test(r)?"A Classroom API está desativada no projeto deste ID do cliente. Ative-a no Google Cloud.":/SCOPE/.test(r)?"Faltam permissões do Classroom. Remova o acesso do Aura em myaccount.google.com/permissions e entre de novo marcando todas as caixas.":"O Google negou o acesso ao Classroom"+(d?" ("+d+")":"")+"."):e.status===401?"A sessão do Google expirou. Tente de novo.":"Não foi possível importar agora"+(e.status?" (erro "+e.status+")":"")+".";
-   m.innerHTML=`${esc(baseErr)} Nenhum dado foi preenchido automaticamente; <a href="#" id="goTurmasErr">gerencie suas turmas e notas manualmente</a>.`}},msg=>{m.innerHTML=`${esc(msg)} <a href="#" id="goTurmasErr">Cadastrar turmas manualmente</a>.`},{classroom:true,forceConsent:!gOk})}
+   m.innerHTML=`${esc(baseErr)} <a href="#" id="goTurmasErr">Gerencie suas turmas e notas manualmente</a>.`}},msg=>{m.innerHTML=`${esc(msg)} <a href="#" id="goTurmasErr">Cadastrar turmas manualmente</a>.`},{classroom:true,forceConsent:!gOk})}
 document.addEventListener("click",e=>{if(e.target&&e.target.id==="goTurmasErr"){e.preventDefault();document.querySelector('nav button[data-k="turmas"]').click()}});
 $("gimp").onclick=gimport;
 $("lgoogle").onclick=()=>gtoken(async tok=>{try{const u=await gget("https://www.googleapis.com/oauth2/v3/userinfo",tok);enter(u.name||u.email||"Estudante",u.email||"");gimport()}catch(e){$("lmsg").textContent="Não foi possível ler os dados da conta."}},msg=>{$("lmsg").textContent=msg});
 
-/* Perfil */
 document.querySelector(".sw").onclick=e=>e.currentTarget.classList.toggle("on");
-
 if(S.name)$("login").style.display="none";
 applyUser();
 renderAll();
