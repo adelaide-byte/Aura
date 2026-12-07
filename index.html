@@ -117,7 +117,6 @@ details summary{cursor:pointer;list-style:none}
 .del{border:0;background:none;color:var(--mute);cursor:pointer;font-size:22px;min-width:40px;min-height:40px;display:grid;place-items:center;border-radius:10px}
 .del:hover{background:var(--line);color:var(--ink)}
 nav button{font-size:11px}
-/* Polimento visual */
 body{background:radial-gradient(900px 520px at 15% -10%,var(--line) 0,transparent 60%),radial-gradient(800px 480px at 105% 110%,var(--mist) 0,transparent 55%),var(--bg)}
 .phone{box-shadow:0 30px 70px -28px rgba(59,47,42,.45),0 2px 8px var(--shadow)}
 .screen{padding:28px 20px 24px}
@@ -142,7 +141,6 @@ a{color:var(--g)}
 #login{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:32px 24px;text-align:center;background:radial-gradient(900px 520px at 15% -10%,var(--line) 0,transparent 60%),radial-gradient(800px 480px at 105% 110%,var(--mist) 0,transparent 55%),var(--bg)}
 #login .lf{width:96px;height:96px}
 #login p{color:var(--mute);max-width:340px;margin:0}
-/* Aura: layout fluido */
 html,body{height:100%}
 body{display:block;padding:0;background-attachment:fixed}
 .side{display:none!important}
@@ -167,8 +165,6 @@ nav{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-f
  .bars{height:clamp(200px,34vh,320px)}
  .day{min-height:320px}
 }
-
-/* Agenda visual: layout amplo, turnos limpos e interatividade */
 #s-agenda{padding-left:max(clamp(16px,3vw,40px),calc((100% - 1140px)/2));padding-right:max(clamp(16px,3vw,40px),calc((100% - 1140px)/2))}
 .ag-shell{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:0 2px 10px var(--shadow),0 14px 32px -18px rgba(59,47,42,.28);overflow-x:auto}
 .week-wrap{display:grid;grid-template-columns:64px repeat(7,minmax(92px,1fr));gap:6px;align-items:stretch;min-width:720px}
@@ -214,11 +210,10 @@ nav{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-f
 .month div:not(.h):not(:empty){background:var(--bg);border-color:var(--line)}
 .month div:not(.h):not(:empty):hover{background:var(--mist);border-color:var(--sage);transform:translateY(-1px)}
 .month div.msel{outline:2px solid var(--g);font-weight:700;background:var(--mist)}
-/* Materiais: anexos, links e geração */
 .mat-att{display:flex;align-items:center;gap:10px;margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:border-color .15s,background .15s}
 .mat-att:hover{border-color:var(--g);background:var(--mist)}
 .mat-att-ic{width:34px;height:34px;border-radius:10px;background:var(--mist);color:var(--g);display:grid;place-items:center;font-size:11px;font-weight:700;flex:none}
-.dropzone{border:1.5px dashed var(--sage);border-radius:14px;padding:14px;text-align:center;background:var(--bg);cursor:pointer;transition:background .15s,border-color .15s}
+.dropzone{border:1.5px dashed var(--sage);border-radius:14px;padding:14px;text-align:center;background:var(--bg);cursor:pointer;transition:background .15s,border-color .15s;position:relative}
 .dropzone:hover,.dropzone.drag{background:var(--mist);border-color:var(--g)}
 .gen-output{background:var(--bg);border:1.5px solid var(--sage);border-radius:14px;padding:14px;margin-top:12px}
 </style>
@@ -229,9 +224,9 @@ nav{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-f
   <div class="wm">aura</div>
   <h1 style="font-size:26px;line-height:32px">Sua rotina, no seu ritmo</h1>
   <p>Aulas, estágio, provas e descanso em um só lugar, com os estudos encaixados no seu tempo livre.</p>
-  <button class="btn" id="lgoogle" style="width:100%;max-width:320px">Entrar com o Google</button>
-  <button class="btn s" id="lgo" style="width:100%;max-width:320px">Continuar sem Google</button>
-  <div id="lmanual" style="display:none;width:100%;max-width:320px"><input class="in" id="lname" placeholder="Como você quer ser chamada?" style="margin-bottom:8px"><button class="btn s" id="lenter" style="width:100%">Continuar</button></div>
+  <button class="btn" id="lgoogle" type="button" style="width:100%;max-width:320px">Entrar com o Google</button>
+  <button class="btn s" id="lgo" type="button" style="width:100%;max-width:320px">Continuar sem Google</button>
+  <div id="lmanual" style="display:none;width:100%;max-width:320px"><input class="in" id="lname" placeholder="Como você quer ser chamada?" style="margin-bottom:8px"><button class="btn s" id="lenter" type="button" style="width:100%">Continuar</button></div>
   <div class="cap" id="lmsg" style="max-width:320px"></div>
 </div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -419,7 +414,6 @@ nav{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-f
     </div>
     <div id="pracbox"></div>
 
-    <!-- Gerador de conteúdo baseado nos materiais anexos -->
     <details class="card" id="mgenbox" style="margin-bottom:14px">
       <summary class="tt">Gerar conteúdo a partir dos materiais anexados</summary>
       <div class="fgrid">
@@ -503,11 +497,12 @@ document.getElementById("nav").addEventListener("click",e=>{const b=e.target.clo
  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
  document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id==="s-"+b.dataset.k));});
 
-/* Dados */
+/* Helpers e Estado Global (declarados no topo para evitar TDZ) */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&","<":"<",">":">",'"':""","'":"'"}[c]));
 const $=id=>document.getElementById(id);
 const LS="assistente-v5",dn=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
 const TY={aula:["Aula","f","Aula"],estagio:["Estágio ou trabalho","t","Estág."],desloc:["Deslocamento","x","Trajeto"],lazer:["Lazer","l","Lazer"],familia:["Família","m","Família"],descanso:["Descanso","d","Desc."]};
+const MK={conteudo:["Conteúdo","var(--c-fac)"],exercicio:["Exercício","var(--terra)"],resumo:["Resumo","var(--c-tra)"],link:["Link","var(--sage)"],anexo:["Anexo","var(--g)"]};
 const col={f:"var(--c-fac)",t:"var(--c-tra)",l:"var(--c-laz)",m:"var(--c-fam)",d:"var(--c-des)",x:"var(--mute)"};
 const LOAD=["aula","estagio","desloc","familia"];
 const ymd=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
@@ -520,11 +515,32 @@ const dl=t=>Math.round((new Date(t.due+"T00:00")-addD(0))/864e5);
 const lv=t=>{const n=dl(t);return n<=1?"u":n<=3?"a":"o"};
 const dlab=t=>{const n=dl(t);return n<0?"atrasada":n===0?"vence hoje":n===1?"vence amanhã":"em "+n+" dias"};
 const wd5=[0,1,2,3,4];
+
 let S=null,curV="w",editItemId=null,editCourseId=null;
+let mSub="Todas",mQ="",prac=null,pendingFile=null,lastGenerated=null;
+let selAgBlock=null,selMonthDay=ymd(new Date());
+let gTok="",gExp=0,gOk=true,gForce=true;
+const blobCache=new Map(),hydratingIds=new Set(),missingFileIds=new Set();
+
 try{S=JSON.parse(localStorage.getItem(LS))}catch(e){}
-if(!S)S={limit:10,sel:0,items:[],tasks:[],courses:[],mats:[],logm:{}};
+if(!S||typeof S!=="object")S={limit:10,sel:0,items:[],tasks:[],courses:[],mats:[],logm:{}};
 S.items=(S.items||[]).map(x=>({...x,days:[...new Set((x.days||[]).map(Number))].filter(d=>d>=0&&d<=6).sort((a,b)=>a-b)}));
 S.courses=(S.courses||[]).map((c,i)=>typeof c==="string"?{id:Date.now()+i,name:c,prof:"",room:"",minGrade:60,maxGrade:100,status:"cursando"}:{minGrade:60,maxGrade:100,status:"cursando",...c});
+S.mats=(Array.isArray(S.mats)?S.mats:[]).filter(m=>m&&typeof m==="object").map((m,idx)=>({
+ id:m.id||Date.now()+idx,
+ k:MK[m.k]?m.k:"conteudo",
+ s:String(m.s||"Geral").trim()||"Geral",
+ t:String(m.t||"Material sem título"),
+ b:String(m.b||""),
+ url:String(m.url||""),
+ file:m.file||null,
+ extracted:String(m.extracted||""),
+ a:m.a!=null?String(m.a):undefined,
+ st:m.st||undefined
+}));
+S.tasks=Array.isArray(S.tasks)?S.tasks:[];
+S.logm=(S.logm&&typeof S.logm==="object")?S.logm:{};
+
 const courseName=c=>typeof c==="string"?c:(c&&c.name)||"";
 const findCourseByName=nm=>S.courses.find(c=>courseName(c).toLowerCase()===String(nm||"").trim().toLowerCase());
 function ensureCourse(nm,extra={}){
@@ -538,6 +554,128 @@ function ensureCourse(nm,extra={}){
  return c;
 }
 const save=(strict=false)=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){if(strict)throw e}};
+
+/* Login e Botões da Página Inicial (registrados cedo para nunca travar) */
+const now=new Date(),h=now.getHours();
+const gname=n=>(n||"").trim().split(/\s+/)[0];
+const greetUser=()=>{const el=$("greet");if(el)el.textContent=(h<12?"Bom dia":h<18?"Boa tarde":"Boa noite")+", "+(gname(S.name)||"estudante")};
+const ds=now.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
+$("date").textContent=ds.charAt(0).toUpperCase()+ds.slice(1);
+
+function renderCourses(){const el=$("pcourses");if(!el)return;const cs=S.courses||[];el.innerHTML=cs.length?cs.map(c=>`<span class="pl"><i class="dot" style="background:var(--c-fac)"></i>${esc(courseName(c))}</span>`).join(""):""}
+function applyUser(){greetUser();$("pname").textContent=S.name||"Estudante";$("pmail").textContent=S.email||"";renderCourses()}
+function enter(n,e){S.name=n;S.email=e||"";save();$("login").style.display="none";applyUser()}
+
+$("peditbtn").onclick=()=>{$("pnamein").value=S.name||"";$("peditbox").style.display="block";$("pnamein").focus()};
+$("pcancel").onclick=()=>{$("peditbox").style.display="none"};
+function saveProfileName(){const v=$("pnamein").value.trim();if(!v)return;S.name=v;save();applyUser();$("peditbox").style.display="none"}
+$("psave").onclick=saveProfileName;
+$("pnamein").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();saveProfileName()}else if(e.key==="Escape"){$("peditbox").style.display="none"}});
+
+$("lgo").onclick=async()=>{let nm="",em="";$("lmsg").textContent="";
+ try{if(window.claude&&typeof claude.use==="function"){const u=await claude.use("user");if(u){const m=await u.me();nm=m.name||"";em=m.email||""}}}catch(e){}
+ if(nm){enter(nm,em);return}
+ $("lmanual").style.display="block";$("lmsg").textContent="Digite como quer ser chamada.";$("lname").focus()};
+$("lenter").onclick=()=>{const v=$("lname").value.trim();if(v)enter(v,"");else $("lmsg").textContent="Por favor, digite seu nome para continuar."};
+$("lname").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("lenter").click()}});
+$("logout").onclick=()=>{gTok="";S.name="";S.email="";save();$("peditbox").style.display="none";$("lmanual").style.display="none";$("lname").value="";$("login").style.display="flex";applyUser()};
+
+/* Google: login e Classroom */
+function hasClassroomScope(r){
+ const sc=String((r&&r.scope)||"");
+ if(sc.includes("classroom.courses"))return true;
+ try{return google.accounts.oauth2.hasGrantedAllScopes(r,"https://www.googleapis.com/auth/classroom.courses.readonly")}catch(e){return false}
+}
+function gtoken(cb,fail,opts={}){
+ if(!GOOGLE_OK){fail("Configure o GOOGLE_CLIENT_ID ou clique em Continuar sem Google.");return}
+ if(!window.google||!google.accounts||!google.accounts.oauth2){fail("O login do Google ainda está carregando ou foi bloqueado pelo navegador. Use 'Continuar sem Google' ou recarregue a página.");return}
+ if(gTok&&Date.now()<gExp-60000&&(!opts.classroom||gOk)){cb(gTok);return}
+ try{
+  const tc=google.accounts.oauth2.initTokenClient({
+   client_id:GOOGLE_CLIENT_ID,
+   scope:GSCOPE,
+   include_granted_scopes:true,
+   callback:r=>{
+    if(r.error||!r.access_token){fail("O Google não autorizou o acesso ("+(r.error||"sem token")+").");return}
+    gTok=r.access_token;
+    gExp=Date.now()+(+r.expires_in||3600)*1000;
+    gOk=hasClassroomScope(r);
+    gForce=!gOk;
+    cb(gTok);
+   },
+   error_callback:e=>fail(e&&e.type==="popup_closed"?"A janela do Google foi fechada.":"Não foi possível abrir o login do Google. Permita pop-ups ou use 'Continuar sem Google'.")
+  });
+  tc.requestAccessToken((opts.forceConsent||gForce)?{prompt:"consent"}:{});
+ }catch(err){
+  fail("Não foi possível iniciar o login do Google neste navegador. Use 'Continuar sem Google'.");
+ }
+}
+async function gget(url,tok){const r=await fetch(url,{headers:{Authorization:"Bearer "+tok}});if(!r.ok){const j=await r.json().catch(()=>({})),er=j.error||{},e=new Error("http "+r.status);e.status=r.status;e.apiMsg=er.message||"";e.reason=((er.details||[]).map(d=>d.reason).filter(Boolean)[0])||er.status||"";throw e}return r.json()}
+async function gclass(tok){
+  const out=[],B="https://classroom.googleapis.com/v1/courses";
+  let cs=[],pt="";
+  do{
+    const j=await gget(B+"?pageSize=100"+(pt?"&pageToken="+pt:""),tok);
+    cs=cs.concat((j.courses||[]).filter(c=>c.courseState!=="ARCHIVED"&&c.courseState!=="DECLINED"));
+    pt=j.nextPageToken||"";
+  }while(pt);
+
+  for(const c of cs){
+    const sub={};
+    try{
+      let p="";
+      do{
+        const j=await gget(`${B}/${c.id}/courseWork/-/studentSubmissions?userId=me&pageSize=100`+(p?"&pageToken="+p:""),tok);
+        (j.studentSubmissions||[]).forEach(s=>{
+          sub[s.courseWorkId]={state:s.state,grade:s.assignedGrade??s.draftGrade??null};
+        });
+        p=j.nextPageToken||"";
+      }while(p);
+    }catch(e){}
+
+    try{
+      let p="";
+      do{
+        const j=await gget(`${B}/${c.id}/courseWork?pageSize=100`+(p?"&pageToken="+p:""),tok);
+        (j.courseWork||[]).forEach(w=>{
+          let dueStr;
+          if(w.dueDate){
+            const d=w.dueDate,t=w.dueTime;
+            const dt=t?new Date(Date.UTC(d.year,d.month-1,d.day,t.hours||0,t.minutes||0)):new Date(d.year,d.month-1,d.day);
+            dueStr=ymd(dt);
+          }else{
+            dueStr=ymd(addD(7));
+          }
+          const infoSub=sub[w.id]||{};
+          out.push({gid:c.id+":"+w.id,t:w.title||"Atividade",s:c.name||"Classroom",due:dueStr,w:w.maxPoints||10,grade:infoSub.grade,done:infoSub.state==="TURNED_IN"||infoSub.state==="RETURNED"});
+        });
+        p=j.nextPageToken||"";
+      }while(p);
+    }catch(e){}
+  }
+  return {items:out,courses:cs.filter(c=>c.name).map(c=>({name:c.name,section:c.section||c.room||""}))};
+}
+function gimport(){const m=$("cls");
+ gtoken(async tok=>{
+  if(!gOk){gTok="";gForce=true;m.innerHTML='O Google ainda não liberou o acesso às turmas do Classroom (no pop-up do Google, marque a caixa <b>"Ver suas turmas do Google Classroom"</b>). Clique em <b>Importar do Classroom</b> novamente ou <a href="#" id="goTurmasErr">cadastre suas turmas manualmente</a>.';return}
+  m.textContent="Buscando turmas e atividades do Classroom...";
+  try{
+   const res=await gclass(tok);
+   if(!res.courses.length&&!res.items.length){
+    m.innerHTML='Nenhuma turma encontrada nesta conta do Classroom. Nenhum compromisso ou turma foi adicionado — <a href="#" id="goTurmasErr">cadastre manualmente na aba Turmas</a>.';
+    return;
+   }
+   m.textContent=importar(res.items,res.courses);
+  }
+  catch(e){const r=String(e.reason||""),d=[e.reason,e.apiMsg].filter(Boolean).join(": ").slice(0,200);
+   const baseErr=e.status===403?(/SERVICE_DISABLED/.test(r)?"A Classroom API está desativada no projeto deste ID do cliente. Ative-a no Google Cloud.":/SCOPE/.test(r)?"Faltam permissões do Classroom. Remova o acesso do Aura em myaccount.google.com/permissions e entre de novo marcando todas as caixas.":"O Google negou o acesso ao Classroom"+(d?" ("+d+")":"")+"."):e.status===401?"A sessão do Google expirou. Tente de novo.":"Não foi possível importar agora"+(e.status?" (erro "+e.status+")":"")+".";
+   m.innerHTML=`${esc(baseErr)} Nenhum dado foi preenchido automaticamente; <a href="#" id="goTurmasErr">gerencie suas turmas e notas manualmente</a>.`}},msg=>{m.innerHTML=`${esc(msg)} <a href="#" id="goTurmasErr">Cadastrar turmas manualmente</a>.`},{classroom:true,forceConsent:!gOk})}
+document.addEventListener("click",e=>{if(e.target&&e.target.id==="goTurmasErr"){e.preventDefault();document.querySelector('nav button[data-k="turmas"]').click()}});
+$("gimp").onclick=gimport;
+$("lgoogle").onclick=()=>{$("lmsg").textContent="Conectando com o Google...";gtoken(async tok=>{try{const u=await gget("https://www.googleapis.com/oauth2/v3/userinfo",tok);enter(u.name||u.email||"Estudante",u.email||"");gimport()}catch(e){$("lmsg").textContent="Não foi possível ler os dados da conta."}},msg=>{$("lmsg").textContent=msg})};
+
+if(S.name)$("login").style.display="none";
+applyUser();
 
 /* IndexedDB seguro para arquivos anexados */
 const matDB=(()=>{let p=null;
@@ -581,11 +719,6 @@ function advice(d){const tot=d.comp+d.study,L=S.limit,sm=Math.round(d.study*60),
 function wcard(el,d){const a=advice(d);el.className="card warn"+(a.lvl==="ok"?" ok":"");el.innerHTML=ico(a.lvl==="ok"?"tranquilo":"urgente")+`<div><div class="tt" style="color:inherit">${a.head}</div>${a.lines.map(l=>`<div style="font-size:14px;line-height:20px">${l}</div>`).join("")}</div>`}
 
 /* Hoje */
-const now=new Date(),h=now.getHours();
-const gname=n=>(n||"").trim().split(/\s+/)[0];
-const greetUser=()=>{document.getElementById("greet").textContent=(h<12?"Bom dia":h<18?"Boa tarde":"Boa noite")+", "+(gname(S.name)||"estudante")};
-const ds=now.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
-document.getElementById("date").textContent=ds.charAt(0).toUpperCase()+ds.slice(1);
 function hoje(){const P=plan(),open=S.tasks.filter(t=>!t.done).sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:b.w-a.w),doneCount=S.tasks.filter(t=>t.done).length;
  const nx=open.find(t=>t.k==="prova")||open[0],c=document.getElementById("count");
  if(nx){const n=Math.max(0,dl(nx));c.className="card count"+(n<2?" u":"");c.innerHTML=`<div class="big">${n===0?"Hoje":n+(n>1?" dias":" dia")}</div><div><div class="tt">${esc(nx.s)}</div><div class="cap">${esc(nx.t)} · vale ${nx.w}%</div></div>`}
@@ -614,7 +747,6 @@ document.getElementById("s-hoje").addEventListener("click",e=>{
 });
 
 /* Agenda */
-let selAgBlock=null,selMonthDay=ymd(now);
 const periodLabel=hStr=>{const m=mins(hStr);return m<720?"Manhã":m<1080?"Tarde":"Noite"};
 function renderAgDetail(){
  const box=$("agdetail");if(!box)return;
@@ -907,6 +1039,7 @@ document.getElementById("rotbox").addEventListener("click",e=>{const t=e.target,
   S.tasks.push({id:Date.now(),t:ti,s:document.getElementById("ts").value.trim()||"Sem disciplina",due:du,e:+document.getElementById("te").value||60,w:+document.getElementById("tw").value||10,k:document.getElementById("tk").value});document.getElementById("tmsg").textContent="Avaliação adicionada.";save();renderAll()}});
 document.getElementById("flim").addEventListener("change",e=>{S.limit=Math.min(16,Math.max(4,+e.target.value||10));save();renderAll()});
 document.getElementById("fslots").addEventListener("change",updateFormConflictPreview);
+document.querySelector(".fab").onclick=()=>{resetItemForm();document.querySelector('#seg button[data-v="f"]').click();const d=document.getElementById("fcard");d.open=true;d.scrollIntoView({block:"center"})};
 
 /* Importação (Google Agenda .ics ou planilha .csv) */
 function parseICS(txt){const L=txt.replace(/\r?\n[ \t]/g,"").split(/\r?\n/);let cal="",ev=null;const out=[];
@@ -1150,22 +1283,6 @@ $("s-turmas").addEventListener("change",e=>{
 });
 
 /* ==================== MATERIAIS ==================== */
-const MK={conteudo:["Conteúdo","var(--c-fac)"],exercicio:["Exercício","var(--terra)"],resumo:["Resumo","var(--c-tra)"],link:["Link","var(--sage)"],anexo:["Anexo","var(--g)"]};
-if(!Array.isArray(S.mats))S.mats=[];
-S.mats=S.mats.filter(m=>m&&typeof m==="object").map((m,idx)=>({
- id:m.id||Date.now()+idx,
- k:MK[m.k]?m.k:"conteudo",
- s:String(m.s||"Geral").trim()||"Geral",
- t:String(m.t||"Material sem título"),
- b:String(m.b||""),
- url:String(m.url||""),
- file:m.file||null,
- extracted:String(m.extracted||""),
- a:m.a!=null?String(m.a):undefined,
- st:m.st||undefined
-}));
-let mSub="Todas",mQ="",prac=null,pendingFile=null,lastGenerated=null;
-const blobCache=new Map(),hydratingIds=new Set(),missingFileIds=new Set();
 const normUrl=u=>{const s=String(u||"").trim();if(!s)return"";return /^https?:\/\//i.test(s)?s:"https://"+s};
 const fmtBytes=n=>!n?"":n<1024?n+" B":n<1048576?Math.round(n/1024)+" KB":(n/1048576).toFixed(1)+" MB";
 const fileExt=nm=>{const p=String(nm||"").split(".");return p.length>1?p.pop().toUpperCase().slice(0,5):"ARQ"};
@@ -1182,7 +1299,6 @@ function allSubjects(){
  return out;
 }
 
-/* Extrator de texto leve no cliente para arquivos anexados */
 async function extractTextFromFile(f){
  if(!f)return "";
  const ext=fileExt(f.name).toLowerCase();
@@ -1233,7 +1349,6 @@ function updateGenSourceSelect(){
 
 function mats(){
  const listEl=$("mlist");if(!listEl)return;
- S.mats=Array.isArray(S.mats)?S.mats:[];
  const subList=allSubjects(),subs=["Todas",...subList];
  const matchedSub=subs.find(s=>normSubj(s)===normSubj(mSub));
  mSub=matchedSub||"Todas";
@@ -1358,7 +1473,6 @@ async function saveNewMaterial(){
   extracted=await extractTextFromFile(f);
   let storedInIdb=false;
   try{await matDB.put(id,f);storedInIdb=true}catch(err){storedInIdb=false}
-  /* Salva também DataURL em arquivos até 1.8 MB para garantir persistência mesmo sem IndexedDB */
   if(f.size<=1.8*1024*1024){
    try{fileMeta.data=await fileToDataURL(f)}catch(e2){}
   }else if(!storedInIdb&&f.size<=3.2*1024*1024){
@@ -1395,7 +1509,6 @@ async function saveNewMaterial(){
 
 $("mform").addEventListener("submit",e=>{e.preventDefault();saveNewMaterial()});
 
-/* Geração inteligente a partir dos materiais e anexos */
 function collectContextFromPool(pool){
  return pool.map(m=>{
   const parts=[`[${(MK[m.k]||MK.conteudo)[0]} - ${m.s}] Título: ${m.t}`];
@@ -1446,7 +1559,6 @@ function generateLocalFromMaterials(pool,type,focus){
   };
  }
 
- /* Exercícios */
  const qs=[];
  uniqueSentences.slice(0,3).forEach((sent,idx)=>{
   const words=sent.split(/\s+/);
@@ -1501,7 +1613,6 @@ async function runMaterialGeneration(forcedItemId=null){
  msgEl.style.color="var(--mute)";
  msgEl.textContent="Analisando materiais anexados e gerando conteúdo...";
 
- /* Tenta usar IA se disponível no ambiente; caso contrário usa o gerador local estruturado */
  try{
   if(window.claude&&typeof claude.use==="function"){
    const sm=await claude.use("sample");
@@ -1594,7 +1705,6 @@ function buildPracticeFromBase(){
  $("pracbox").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 
-/* Visualizador modal de arquivos anexados */
 async function openMatViewer(mid){
  const m=S.mats.find(x=>String(x.id)===String(mid));
  if(!m||!m.file)return;
@@ -1657,7 +1767,6 @@ if($("mv-close"))$("mv-close").addEventListener("click",()=>{$("matviewer").styl
 if($("matviewer"))$("matviewer").addEventListener("click",e=>{if(e.target.id==="matviewer"){$("matviewer").style.display="none";$("mv-body").innerHTML=""}});
 document.addEventListener("keydown",e=>{const mv=$("matviewer");if(e.key==="Escape"&&mv&&mv.style.display==="flex"){mv.style.display="none";$("mv-body").innerHTML=""}});
 
-/* Delegação unificada de cliques na aba Materiais */
 $("s-materiais").addEventListener("click",e=>{
  const viewTarget=e.target.closest("[data-mview]");
  if(viewTarget){openMatViewer(viewTarget.dataset.mview);return}
@@ -1710,121 +1819,9 @@ $("s-materiais").addEventListener("click",e=>{
 $("mq").addEventListener("input",e=>{mQ=e.target.value.trim().toLowerCase();mats()});
 $("mk").innerHTML=Object.keys(MK).map(k=>`<option value="${k}">${MK[k][0]}</option>`).join("");
 
-/* Login e Perfil */
-function renderCourses(){const el=$("pcourses");if(!el)return;const cs=S.courses||[];el.innerHTML=cs.length?cs.map(c=>`<span class="pl"><i class="dot" style="background:var(--c-fac)"></i>${esc(courseName(c))}</span>`).join(""):""}
-function applyUser(){greetUser();$("pname").textContent=S.name||"Estudante";$("pmail").textContent=S.email||"";renderCourses()}
-function enter(n,e){S.name=n;S.email=e||"";save();$("login").style.display="none";applyUser()}
-$("peditbtn").onclick=()=>{$("pnamein").value=S.name||"";$("peditbox").style.display="block";$("pnamein").focus()};
-$("pcancel").onclick=()=>{$("peditbox").style.display="none"};
-function saveProfileName(){const v=$("pnamein").value.trim();if(!v)return;S.name=v;save();applyUser();$("peditbox").style.display="none"}
-$("psave").onclick=saveProfileName;
-$("pnamein").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();saveProfileName()}else if(e.key==="Escape"){$("peditbox").style.display="none"}});
-
-$("lgo").onclick=async()=>{let nm="",em="";$("lmsg").textContent="";
- try{const u=await claude.use("user");if(u){const m=await u.me();nm=m.name||"";em=m.email||""}}catch(e){}
- if(nm){enter(nm,em);return}
- $("lmanual").style.display="block";$("lmsg").textContent="Digite como quer ser chamada."};
-$("lenter").onclick=()=>{const v=$("lname").value.trim();if(v)enter(v,"")};
-$("logout").onclick=()=>{gTok="";S.name="";S.email="";save();$("peditbox").style.display="none";$("lmanual").style.display="none";$("lname").value="";$("login").style.display="flex";applyUser()};
-document.querySelector(".fab").onclick=()=>{resetItemForm();document.querySelector('#seg button[data-v="f"]').click();const d=document.getElementById("fcard");d.open=true;d.scrollIntoView({block:"center"})};
-
-/* Google: login e Classroom */
-let gTok="",gExp=0,gOk=true,gForce=true;
-function hasClassroomScope(r){
- const sc=String((r&&r.scope)||"");
- if(sc.includes("classroom.courses"))return true;
- try{return google.accounts.oauth2.hasGrantedAllScopes(r,"https://www.googleapis.com/auth/classroom.courses.readonly")}catch(e){return false}
-}
-function gtoken(cb,fail,opts={}){
- if(!GOOGLE_OK){fail("Cole o ID do cliente no início do script (GOOGLE_CLIENT_ID).");return}
- if(!window.google||!google.accounts){fail("O login do Google não carregou. Verifique a conexão e recarregue a página.");return}
- if(gTok&&Date.now()<gExp-60000&&(!opts.classroom||gOk)){cb(gTok);return}
- const tc=google.accounts.oauth2.initTokenClient({
-  client_id:GOOGLE_CLIENT_ID,
-  scope:GSCOPE,
-  include_granted_scopes:true,
-  callback:r=>{
-   if(r.error||!r.access_token){fail("O Google não autorizou o acesso ("+(r.error||"sem token")+").");return}
-   gTok=r.access_token;
-   gExp=Date.now()+(+r.expires_in||3600)*1000;
-   gOk=hasClassroomScope(r);
-   gForce=!gOk;
-   cb(gTok);
-  },
-  error_callback:e=>fail(e&&e.type==="popup_closed"?"A janela do Google foi fechada.":"Não foi possível abrir o login do Google. Permita pop-ups neste site.")
- });
- tc.requestAccessToken((opts.forceConsent||gForce)?{prompt:"consent"}:{});
-}
-async function gget(url,tok){const r=await fetch(url,{headers:{Authorization:"Bearer "+tok}});if(!r.ok){const j=await r.json().catch(()=>({})),er=j.error||{},e=new Error("http "+r.status);e.status=r.status;e.apiMsg=er.message||"";e.reason=((er.details||[]).map(d=>d.reason).filter(Boolean)[0])||er.status||"";throw e}return r.json()}
-async function gclass(tok){
-  const out=[],B="https://classroom.googleapis.com/v1/courses";
-  let cs=[],pt="";
-  do{
-    const j=await gget(B+"?pageSize=100"+(pt?"&pageToken="+pt:""),tok);
-    cs=cs.concat((j.courses||[]).filter(c=>c.courseState!=="ARCHIVED"&&c.courseState!=="DECLINED"));
-    pt=j.nextPageToken||"";
-  }while(pt);
-
-  for(const c of cs){
-    const sub={};
-    try{
-      let p="";
-      do{
-        const j=await gget(`${B}/${c.id}/courseWork/-/studentSubmissions?userId=me&pageSize=100`+(p?"&pageToken="+p:""),tok);
-        (j.studentSubmissions||[]).forEach(s=>{
-          sub[s.courseWorkId]={state:s.state,grade:s.assignedGrade??s.draftGrade??null};
-        });
-        p=j.nextPageToken||"";
-      }while(p);
-    }catch(e){}
-
-    try{
-      let p="";
-      do{
-        const j=await gget(`${B}/${c.id}/courseWork?pageSize=100`+(p?"&pageToken="+p:""),tok);
-        (j.courseWork||[]).forEach(w=>{
-          let dueStr;
-          if(w.dueDate){
-            const d=w.dueDate,t=w.dueTime;
-            const dt=t?new Date(Date.UTC(d.year,d.month-1,d.day,t.hours||0,t.minutes||0)):new Date(d.year,d.month-1,d.day);
-            dueStr=ymd(dt);
-          }else{
-            dueStr=ymd(addD(7));
-          }
-          const infoSub=sub[w.id]||{};
-          out.push({gid:c.id+":"+w.id,t:w.title||"Atividade",s:c.name||"Classroom",due:dueStr,w:w.maxPoints||10,grade:infoSub.grade,done:infoSub.state==="TURNED_IN"||infoSub.state==="RETURNED"});
-        });
-        p=j.nextPageToken||"";
-      }while(p);
-    }catch(e){}
-  }
-  return {items:out,courses:cs.filter(c=>c.name).map(c=>({name:c.name,section:c.section||c.room||""}))};
-}
-function gimport(){const m=$("cls");
- gtoken(async tok=>{
-  if(!gOk){gTok="";gForce=true;m.innerHTML='O Google ainda não liberou o acesso às turmas do Classroom (no pop-up do Google, marque a caixa <b>"Ver suas turmas do Google Classroom"</b>). Clique em <b>Importar do Classroom</b> novamente ou <a href="#" id="goTurmasErr">cadastre suas turmas manualmente</a>.';return}
-  m.textContent="Buscando turmas e atividades do Classroom...";
-  try{
-   const res=await gclass(tok);
-   if(!res.courses.length&&!res.items.length){
-    m.innerHTML='Nenhuma turma encontrada nesta conta do Classroom. Nenhum compromisso ou turma foi adicionado — <a href="#" id="goTurmasErr">cadastre manualmente na aba Turmas</a>.';
-    return;
-   }
-   m.textContent=importar(res.items,res.courses);
-  }
-  catch(e){const r=String(e.reason||""),d=[e.reason,e.apiMsg].filter(Boolean).join(": ").slice(0,200);
-   const baseErr=e.status===403?(/SERVICE_DISABLED/.test(r)?"A Classroom API está desativada no projeto deste ID do cliente. Ative-a no Google Cloud.":/SCOPE/.test(r)?"Faltam permissões do Classroom. Remova o acesso do Aura em myaccount.google.com/permissions e entre de novo marcando todas as caixas.":"O Google negou o acesso ao Classroom"+(d?" ("+d+")":"")+"."):e.status===401?"A sessão do Google expirou. Tente de novo.":"Não foi possível importar agora"+(e.status?" (erro "+e.status+")":"")+".";
-   m.innerHTML=`${esc(baseErr)} Nenhum dado foi preenchido automaticamente; <a href="#" id="goTurmasErr">gerencie suas turmas e notas manualmente</a>.`}},msg=>{m.innerHTML=`${esc(msg)} <a href="#" id="goTurmasErr">Cadastrar turmas manualmente</a>.`},{classroom:true,forceConsent:!gOk})}
-document.addEventListener("click",e=>{if(e.target&&e.target.id==="goTurmasErr"){e.preventDefault();document.querySelector('nav button[data-k="turmas"]').click()}});
-$("gimp").onclick=gimport;
-$("lgoogle").onclick=()=>gtoken(async tok=>{try{const u=await gget("https://www.googleapis.com/oauth2/v3/userinfo",tok);enter(u.name||u.email||"Estudante",u.email||"");gimport()}catch(e){$("lmsg").textContent="Não foi possível ler os dados da conta."}},msg=>{$("lmsg").textContent=msg});
-if(S.name)$("login").style.display="none";
-applyUser();
-renderAll();
-
 /* Foco */
 let subs=allSubjects();if(!subs.length)subs=["Estudo geral"];
-const logm=S.logm||(S.logm={});let cur=subs[0];
+const logm=S.logm;let cur=subs[0];
 function syncFocoSubs(){
  const latest=allSubjects();
  subs=latest.length?latest:["Estudo geral"];
@@ -1850,6 +1847,9 @@ paint();
 
 /* Perfil */
 document.querySelector(".sw").onclick=e=>e.currentTarget.classList.toggle("on");
+
+/* Inicialização final segura */
+try{renderAll()}catch(err){console.error(err)}
 </script>
 <div class="ag-tip" id="agtip" role="tooltip"></div>
 </body>
