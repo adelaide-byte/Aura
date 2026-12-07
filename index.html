@@ -214,12 +214,13 @@ nav{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-f
 .month div:not(.h):not(:empty){background:var(--bg);border-color:var(--line)}
 .month div:not(.h):not(:empty):hover{background:var(--mist);border-color:var(--sage);transform:translateY(-1px)}
 .month div.msel{outline:2px solid var(--g);font-weight:700;background:var(--mist)}
-/* Materiais: anexos e links */
+/* Materiais: anexos, links e geração */
 .mat-att{display:flex;align-items:center;gap:10px;margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:border-color .15s,background .15s}
 .mat-att:hover{border-color:var(--g);background:var(--mist)}
 .mat-att-ic{width:34px;height:34px;border-radius:10px;background:var(--mist);color:var(--g);display:grid;place-items:center;font-size:11px;font-weight:700;flex:none}
-.dropzone{border:1.5px dashed var(--sage);border-radius:14px;padding:12px;text-align:center;background:var(--bg);cursor:pointer;transition:background .15s,border-color .15s}
-.dropzone:hover{background:var(--mist);border-color:var(--g)}
+.dropzone{border:1.5px dashed var(--sage);border-radius:14px;padding:14px;text-align:center;background:var(--bg);cursor:pointer;transition:background .15s,border-color .15s}
+.dropzone:hover,.dropzone.drag{background:var(--mist);border-color:var(--g)}
+.gen-output{background:var(--bg);border:1.5px solid var(--sage);border-radius:14px;padding:14px;margin-top:12px}
 </style>
 </head>
 <body>
@@ -245,15 +246,15 @@ nav{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-f
 <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke-width="2.5"/></symbol>
 <symbol id="urgente" viewBox="0 0 24 24"><path class="d" d="M12 3l9.5 17h-19z"/><path d="M12 3l9.5 17h-19zM12 10v4.5M12 17.5v.01"/></symbol>
 <symbol id="atencao" viewBox="0 0 24 24"><circle class="d" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9"/><path d="M12 7v5.5h4"/></symbol>
-<symbol id="tranquilo" viewBox="0 0 24 24"><path class="d" d="M5 19C4 11 9 5 20 4c1 10-4 16-15 15z"/><path d="M5 19C4 11 9 5 20 4c1 10-4 16-15 15zM5 19c3-4 6-7 10-9"/></symbol>
+<symbol id="tranquilo" viewBox="0 0 24 24"><path d="M5 19C4 11 9 5 20 4c1 10-4 16-15 15z"/><path d="M5 19C4 11 9 5 20 4c1 10-4 16-15 15zM5 19c3-4 6-7 10-9"/></symbol>
 <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke-width="2"/></symbol>
 <symbol id="play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></symbol>
 <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5.5v13M16 5.5v13" stroke-width="3"/></symbol>
 <symbol id="sync" viewBox="0 0 24 24"><path d="M20 11a8 8 0 00-14-4.5L4 9M4 4v5h5M4 13a8 8 0 0014 4.5L20 15M20 20v-5h-5"/></symbol>
 <symbol id="book" viewBox="0 0 24 24"><path class="d" d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5C4.7 20 4 19.3 4 18.5z"/><path d="M12 6.5C12 5 13.5 4 15 4h3.5c.8 0 1.5.7 1.5 1.5v13c0 .8-.7 1.5-1.5 1.5H12M12 6.5V20M4 5.5v13c0 .8.7 1.5 1.5 1.5H12"/></symbol>
-<symbol id="shield" viewBox="0 0 24 24"><path class="d" d="M12 3l7.5 3v5.5c0 4.5-3 7.8-7.5 9.5-4.5-1.700-7.5-5-7.5-9.500V6z"/><path d="M12 3l7.5 3v5.5c0 4.5-3 7.8-7.5 9.5-4.5-1.7-7.5-5-7.5-9.5V6zM9 12l2.2 2.2L15.500 10"/></symbol>
-<symbol id="bell" viewBox="0 0 24 24"><path class="d" d="M5.500 17c1-1 1.500-2.500 1.500-4.500V10a5 5 0 0110 0v2.500c0 2 .5 3.500 1.500 4.500z"/><path d="M5.500 17c1-1 1.500-2.500 1.500-4.500V10a5 5 0 0110 0v2.500c0 2 .5 3.500 1.500 4.500zM10 20.500h4"/></symbol>
-<symbol id="edit" viewBox="0 0 24 24"><path class="d" d="M4 20h4l10.5-10.5a2.1 2.1 0 00-3-3L5 17v3z"/><path d="M4 20h4l10.5-10.5a2.1 2.1 0 00-3-3L5 17v3zM13.5 6.5l3 3"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.5-3 7.8-7.5 9.5-4.5-1.700-7.5-5-7.5-9.500V6z"/><path d="M12 3l7.5 3v5.5c0 4.5-3 7.8-7.5 9.5-4.5-1.7-7.5-5-7.5-9.5V6zM9 12l2.2 2.2L15.500 10"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M5.500 17c1-1 1.500-2.500 1.500-4.500V10a5 5 0 0110 0v2.500c0 2 .5 3.500 1.500 4.500z"/><path d="M5.500 17c1-1 1.500-2.500 1.500-4.500V10a5 5 0 0110 0v2.500c0 2 .5 3.500 1.500 4.500zM10 20.500h4"/></symbol>
+<symbol id="edit" viewBox="0 0 24 24"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 00-3-3L5 17v3z"/><path d="M4 20h4l10.5-10.5a2.1 2.1 0 00-3-3L5 17v3zM13.5 6.5l3 3"/></symbol>
 </svg>
 
 <aside class="side">
@@ -281,7 +282,7 @@ nav{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-f
       <span class="pl"><i class="dot" style="background:var(--c-fac)"></i>Faculdade</span><span class="pl"><i class="dot" style="background:var(--c-tra)"></i>Trabalho</span><span class="pl"><i class="dot" style="background:var(--c-laz)"></i>Lazer</span><span class="pl"><i class="dot" style="background:var(--c-fam)"></i>Família</span><span class="pl"><i class="dot" style="background:var(--c-des)"></i>Descanso</span>
     </div>
     <div id="agendabox"></div>
-<div id="rotbox" style="display:none"><div id="dayonly"><div class="chips" id="rchips"></div>
+    <div id="rotbox" style="display:none"><div id="dayonly"><div class="chips" id="rchips"></div>
     <div class="card" id="rtl"></div>
     <div class="card warn" id="rwarn"></div></div>
     <div class="row" style="margin:16px 0 8px"><div class="tt">Compromissos fixos</div><button class="btn s" id="fnewbtn" type="button" style="margin-left:auto;height:36px;padding:0 12px;font-size:14px">+ Novo</button></div>
@@ -313,7 +314,6 @@ nav{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-f
     <button class="fab" aria-label="Adicionar compromisso"><svg class="i"><use href="#plus"/></svg></button>
   </section>
 
-
   <section class="screen" id="s-turmas">
     <div class="row" style="align-items:flex-end;margin-bottom:4px">
       <div><h1>Turmas e Notas</h1><p class="sub" style="margin-bottom:0">Disciplinas matriculadas, avaliações e desempenho</p></div>
@@ -328,8 +328,8 @@ nav{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-f
           <input class="in" id="croom" placeholder="Código / Sala (opcional)">
         </div>
         <div class="two">
-          <div><label class="cap" for="cmax">Nota máxima total</label><input class="in" type="number" id="cmax" value="100" min="1" step="0.5"></div>
-          <div><label class="cap" for="cmin">Meta para aprovação (%)</label><input class="in" type="number" id="cmin" value="60" min="1" max="100"></div>
+          <div><label class="cap" for="cmax">Nota máxima total</label><input class="in" id="cmax" value="100" min="1" step="0.5"></div>
+          <div><label class="cap" for="cmin">Meta para aprovação (%)</label><input class="in" id="cmin" value="60" min="1" max="100"></div>
         </div>
         <select class="in" id="cstatus" aria-label="Status da turma">
           <option value="cursando">Cursando</option>
@@ -410,67 +410,91 @@ nav{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-f
   </section>
 
   <section class="screen" id="s-materiais">
-    <h1>Materiais</h1><p class="sub">Conteúdos, exercícios e resumos por disciplina</p>
+    <h1>Materiais</h1><p class="sub">Anexe arquivos, salve links e gere conteúdos para estudar</p>
     <div class="subj" id="mchips" style="justify-content:flex-start"></div>
-    <input class="in" id="mq" placeholder="Buscar nos materiais" style="margin-bottom:12px">
+    <input class="in" id="mq" placeholder="Buscar por título, disciplina, link ou arquivo..." style="margin-bottom:12px">
     <div class="two" style="margin-bottom:12px">
       <button class="btn" id="mprac" type="button">Simular exercícios</button>
-      <button class="btn s" id="mgenbase" type="button">Gerar novos pela base</button>
+      <button class="btn s" id="mgenbase" type="button">Gerar pela base</button>
     </div>
     <div id="pracbox"></div>
-    <div class="row" style="margin-bottom:8px"><div class="tt" style="font-size:16px">Sua base de materiais</div><div class="cap" id="mcount" style="margin-left:auto"></div></div>
-    <div id="mlist"></div>
-    <details class="card" id="mcard" open><summary class="tt">Adicionar material, link ou anexo</summary>
+
+    <!-- Gerador de conteúdo baseado nos materiais anexos -->
+    <details class="card" id="mgenbox" style="margin-bottom:14px">
+      <summary class="tt">Gerar conteúdo a partir dos materiais anexados</summary>
+      <div class="fgrid">
+        <div class="two">
+          <select class="in" id="gensource" aria-label="Material de origem">
+            <option value="__ALL__">Toda a disciplina selecionada</option>
+          </select>
+          <select class="in" id="gentype" aria-label="Formato a gerar">
+            <option value="resumo">Resumo estruturado</option>
+            <option value="exercicios">Questões de revisão (3)</option>
+            <option value="roteiro">Roteiro / tópicos-chave</option>
+          </select>
+        </div>
+        <input class="in" id="genfocus" placeholder="Foco específico (opcional, ex.: fórmulas, conceitos principais)">
+        <button class="btn" id="gendo" type="button">Gerar conteúdo agora</button>
+        <div class="cap" id="genmsg" style="font-weight:500"></div>
+        <div id="genpreview" style="display:none" class="gen-output">
+          <div class="row" style="margin-bottom:6px">
+            <div class="tt" id="genout-title" style="font-size:15px"></div>
+            <button class="btn" id="gensave" type="button" style="margin-left:auto;height:36px;padding:0 12px;font-size:13px">Salvar na base</button>
+          </div>
+          <div class="pre" id="genout-body" style="font-size:14px"></div>
+        </div>
+      </div>
+    </details>
+
+    <details class="card" id="mcard" open style="margin-bottom:14px">
+      <summary class="tt">Adicionar material, link ou anexo</summary>
       <form class="fgrid" id="mform" novalidate>
         <div class="two">
           <select class="in" id="mk" aria-label="Tipo de material"></select>
-          <input class="in" id="ms" list="msubjlist" placeholder="Disciplina">
+          <input class="in" id="ms" list="msubjlist" placeholder="Disciplina (ex.: Cálculo II)">
         </div>
         <datalist id="msubjlist"></datalist>
         <input class="in" id="mt" placeholder="Título (ex.: Slides Aula 04, Lista de Derivadas)">
         <input class="in" type="url" id="murl" placeholder="Link externo (opcional, ex.: https://drive.google.com/...)">
         <div class="dropzone" id="mdrop" role="button" tabindex="0">
           <input type="file" id="mfile" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
-          <div style="font-weight:700;font-size:14px;color:var(--g)">+ Anexar arquivo (PDF, imagem, slide, doc)</div>
+          <div style="font-weight:700;font-size:14px;color:var(--g)">+ Anexar arquivo (PDF, imagem, slide, texto, doc)</div>
           <div class="cap" id="mfileinfo">Toque ou arraste um arquivo aqui (até 25 MB)</div>
           <button type="button" class="pl" id="mfileclear" style="display:none;margin:8px auto 0;cursor:pointer;color:var(--urg)">Remover anexo</button>
         </div>
         <textarea class="in" id="mb" rows="3" placeholder="Anotações, conteúdo ou enunciado (opcional se houver link ou anexo)"></textarea>
-        <textarea class="in" id="ma" rows="2" placeholder="Resposta / gabarito (para exercícios)"></textarea>
+        <textarea class="in" id="ma" rows="2" placeholder="Resposta / gabarito (opcional, para exercícios)"></textarea>
         <button class="btn" id="madd" type="submit">Salvar material</button>
         <div class="cap" id="mmsg" style="font-weight:500"></div>
       </form>
     </details>
-    <details class="card" id="mgen" style="display:none"><summary class="tt">Gerar exercícios com IA</summary><div class="fgrid">
-      <input class="in" id="gs" placeholder="Disciplina"><input class="in" id="gt" placeholder="Tópico (ex.: integrais por partes)">
-      <button class="btn" id="ggo" type="button">Gerar 3 exercícios</button><div class="cap" id="gmsg"></div></div></details>
+
+    <div class="row" style="margin-bottom:8px"><div class="tt" style="font-size:16px">Sua base de materiais</div><div class="cap" id="mcount" style="margin-left:auto"></div></div>
+    <div id="mlist"></div>
   </section>
 
   <div id="matviewer" style="display:none;position:fixed;inset:0;z-index:250;background:rgba(38,32,28,.72);backdrop-filter:blur(6px);padding:16px;align-items:center;justify-content:center">
- <div class="card" style="width:100%;max-width:860px;max-height:90vh;display:flex;flex-direction:column;margin:0;padding:16px;gap:12px">
-  <div class="row" style="gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px">
-   <span class="mat-att-ic" id="mv-ext">ARQ</span>
-   <div style="flex:1;min-width:0">
-    <div class="tt" id="mv-title" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Arquivo</div>
-    <div class="cap" id="mv-sub"></div>
-   </div>
-   <a class="btn s" id="mv-dl" href="#" download style="display:inline-flex;align-items:center;height:38px;padding:0 14px;font-size:14px;text-decoration:none">Baixar ↓</a>
-   <button type="button" class="del" id="mv-close" aria-label="Fechar visualização">×</button>
+    <div class="card" style="width:100%;max-width:860px;max-height:90vh;display:flex;flex-direction:column;margin:0;padding:16px;gap:12px">
+      <div class="row" style="gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px">
+        <span class="mat-att-ic" id="mv-ext">ARQ</span>
+        <div style="flex:1;min-width:0">
+          <div class="tt" id="mv-title" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Arquivo</div>
+          <div class="cap" id="mv-sub"></div>
+        </div>
+        <a class="btn s" id="mv-dl" href="#" download style="display:inline-flex;align-items:center;height:38px;padding:0 14px;font-size:14px;text-decoration:none">Baixar ↓</a>
+        <button type="button" class="del" id="mv-close" aria-label="Fechar visualização">×</button>
+      </div>
+      <div id="mv-body" style="flex:1;min-height:240px;overflow:auto;display:grid;place-items:center;background:var(--bg);border-radius:14px;border:1px solid var(--line);padding:10px"></div>
+    </div>
   </div>
-  <div id="mv-body" style="flex:1;min-height:240px;overflow:auto;display:grid;place-items:center;background:var(--bg);border-radius:14px;border:1px solid var(--line);padding:10px"></div>
- </div>
-</div>
   <nav id="nav"></nav>
 </main>
 
 <script>
-/* ===== CONFIGURAÇÃO DO GOOGLE =====
-   Cole abaixo o ID do cliente (tipo "Aplicativo da Web") criado no Google Cloud.
-   Ele termina com .apps.googleusercontent.com e NÃO é secreto. */
 const GOOGLE_CLIENT_ID="1023392972295-0q46pi49il44lvf48382fpvp33ihh6b5.apps.googleusercontent.com";
 const GSCOPE="openid email profile https://www.googleapis.com/auth/classroom.courses.readonly https://www.googleapis.com/auth/classroom.coursework.me.readonly";
 const GOOGLE_OK=/^[0-9]+-[\w-]+\.apps\.googleusercontent\.com$/.test(GOOGLE_CLIENT_ID);
-/* ================================== */
+
 const ico=(n,c="")=>`<svg class="i ${c}"><use href="#${n}"/></svg>`;
 const tabs=[["hoje","Hoje"],["agenda","Agenda"],["turmas","Turmas"],["materiais","Materiais"],["carga","Carga"],["foco","Foco"],["perfil","Perfil"]];
 document.getElementById("nav").innerHTML=tabs.map(([k,l],i)=>`<button data-k="${k}" class="${i?"":"on"}"><span class="pill">${ico(k)}</span>${l}</button>`).join("");
@@ -480,7 +504,7 @@ document.getElementById("nav").addEventListener("click",e=>{const b=e.target.clo
  document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id==="s-"+b.dataset.k));});
 
 /* Dados */
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&","<":"<",">":">",'"':""","'":"'"}[c]));
 const $=id=>document.getElementById(id);
 const LS="assistente-v5",dn=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
 const TY={aula:["Aula","f","Aula"],estagio:["Estágio ou trabalho","t","Estág."],desloc:["Deslocamento","x","Trajeto"],lazer:["Lazer","l","Lazer"],familia:["Família","m","Família"],descanso:["Descanso","d","Desc."]};
@@ -514,6 +538,7 @@ function ensureCourse(nm,extra={}){
  return c;
 }
 const save=(strict=false)=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){if(strict)throw e}};
+
 /* IndexedDB seguro para arquivos anexados */
 const matDB=(()=>{let p=null;
  const withTimeout=(prom,ms=3500)=>Promise.race([prom,new Promise((_,rej)=>setTimeout(()=>rej(new Error("idb-timeout")),ms))]);
@@ -538,7 +563,7 @@ const matDB=(()=>{let p=null;
  };
 })();
 
-/* Planejamento: compromissos primeiro, estudo no tempo livre */
+/* Planejamento */
 function plan(){
  const days=[...Array(7)].map((_,n)=>{const dt=addD(n),wd=(dt.getDay()+6)%7,its=S.items.filter(x=>!x.off&&x.days.includes(wd)).sort((a,b)=>mins(a.start)-mins(b.start));
   const all=its.reduce((a,x)=>a+dur(x),0),comp=its.filter(x=>LOAD.includes(x.type)).reduce((a,x)=>a+dur(x),0),free=Math.max(0,16-all-1.5);
@@ -581,20 +606,11 @@ function hoje(){const P=plan(),open=S.tasks.filter(t=>!t.done).sort((a,b)=>a.due
 document.getElementById("hmanage").onclick=()=>{document.querySelector('nav button[data-k="agenda"]').click();document.querySelector('#seg button[data-v="f"]').click()};
 document.getElementById("hfixed").addEventListener("click",e=>{const b=e.target.closest("[data-hedit]");if(!b)return;document.querySelector('nav button[data-k="agenda"]').click();document.querySelector('#seg button[data-v="f"]').click();startEditItem(b.dataset.hedit)});
 document.getElementById("s-hoje").addEventListener("click",e=>{
- if(e.target.closest("#hclear-done")){
-  S.tasks=S.tasks.filter(t=>!t.done);
-  save();renderAll();return;
- }
+ if(e.target.closest("#hclear-done")){S.tasks=S.tasks.filter(t=>!t.done);save();renderAll();return}
  const delB=e.target.closest("[data-htdel]");
- if(delB){
-  S.tasks=S.tasks.filter(x=>String(x.id)!==String(delB.dataset.htdel));
-  save();renderAll();return;
- }
+ if(delB){S.tasks=S.tasks.filter(x=>String(x.id)!==String(delB.dataset.htdel));save();renderAll();return}
  const b=e.target.closest(".chk");
- if(b){
-  const t=S.tasks.find(x=>String(x.id)===String(b.dataset.i));
-  if(t){t.done=!t.done;save();renderAll();}
- }
+ if(b){const t=S.tasks.find(x=>String(x.id)===String(b.dataset.i));if(t){t.done=!t.done;save();renderAll()}}
 });
 
 /* Agenda */
@@ -652,7 +668,7 @@ function agenda(v){curV=v;const P=plan(),el=document.getElementById("agendabox")
  el.style.display=dv?"none":"block";document.getElementById("legend").style.display=dv?"none":"flex";
  if(dv){document.getElementById("agendahint").style.display="none";if(v==="f")document.getElementById("fcard").open=true;rotina();return}
  if(v==="w"){
-  const S0=360,E0=1380,SPAN=E0-S0; // 06:00 às 23:00 (17h = 1020 min)
+  const S0=360,E0=1380,SPAN=E0-S0;
   el.innerHTML=`
    <div class="period-bar">
     <span class="period-pill"><i style="background:var(--attc)"></i>Manhã · 06h–12h</span>
@@ -709,7 +725,6 @@ function agenda(v){curV=v;const P=plan(),el=document.getElementById("agendabox")
  document.getElementById("agendahint").textContent="Passe o mouse ou toque em qualquer bloco para ver detalhes e horários.";
 }
 
-/* Hover tooltip & Click selection na Agenda */
 const agTip=$("agtip");
 document.addEventListener("pointermove",e=>{
  const el=e.target.closest("[data-tip]");
@@ -725,30 +740,14 @@ document.addEventListener("pointerleave",()=>{if(agTip)agTip.style.display="none
 
 $("agendabox").addEventListener("click",e=>{
  const itEl=e.target.closest("[data-ag-item]");
- if(itEl){
-  selAgBlock=(selAgBlock&&selAgBlock.kind==="item"&&String(selAgBlock.id)===itEl.dataset.agItem)?null:{kind:"item",id:itEl.dataset.agItem};
-  agenda(curV);return;
- }
+ if(itEl){selAgBlock=(selAgBlock&&selAgBlock.kind==="item"&&String(selAgBlock.id)===itEl.dataset.agItem)?null:{kind:"item",id:itEl.dataset.agItem};agenda(curV);return}
  const stEl=e.target.closest("[data-ag-study]");
- if(stEl){
-  const wd=+stEl.dataset.agStudy;
-  selAgBlock=(selAgBlock&&selAgBlock.kind==="study"&&selAgBlock.wd===wd)?null:{kind:"study",wd};
-  agenda(curV);return;
- }
+ if(stEl){const wd=+stEl.dataset.agStudy;selAgBlock=(selAgBlock&&selAgBlock.kind==="study"&&selAgBlock.wd===wd)?null:{kind:"study",wd};agenda(curV);return}
  const mdEl=e.target.closest("[data-ag-mday]");
- if(mdEl){
-  selAgBlock={kind:"mday",key:mdEl.dataset.agMday};
-  agenda(curV);return;
- }
+ if(mdEl){selAgBlock={kind:"mday",key:mdEl.dataset.agMday};agenda(curV);return}
  const edBtn=e.target.closest("[data-ag-edit]");
- if(edBtn){
-  document.querySelector('#seg button[data-v="f"]').click();
-  startEditItem(edBtn.dataset.agEdit);
-  return;
- }
- if(e.target.closest("[data-ag-close]")){
-  selAgBlock=null;agenda(curV);return;
- }
+ if(edBtn){document.querySelector('#seg button[data-v="f"]').click();startEditItem(edBtn.dataset.agEdit);return}
+ if(e.target.closest("[data-ag-close]")){selAgBlock=null;agenda(curV);return}
 });
 document.getElementById("seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll("#seg button").forEach(x=>x.classList.toggle("on",x===b));agenda(b.dataset.v)});
 
@@ -777,9 +776,7 @@ function getItemConflicts(daysArr,startStr,endStr,ignoreId=null){
   const yDays=[...new Set((y.days||[]).map(Number))];
   const shared=dList.filter(d=>yDays.includes(d));
   if(!shared.length)return;
-  if(s1<mins(y.end)&&e1>mins(y.start)){
-   hits.push({item:y,days:shared});
-  }
+  if(s1<mins(y.end)&&e1>mins(y.start))hits.push({item:y,days:shared});
  });
  return hits;
 }
@@ -942,6 +939,7 @@ function importar(list,courses=[]){let a=0,sk=0,ca=0;const today=ymd(addD(0));
 document.getElementById("imp").onclick=()=>document.getElementById("file").click();
 document.getElementById("file").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;
  f.text().then(txt=>{const l=/\.ics$/i.test(f.name)?parseICS(txt):parseCSV(txt);document.getElementById("cls").textContent=l.length?importar(l):"Nenhuma atividade com data foi encontrada neste arquivo."}).catch(()=>{document.getElementById("cls").textContent="Não foi possível ler o arquivo."});e.target.value=""});
+
 /* Turmas e Notas */
 function resetCourseForm(){
  editCourseId=null;
@@ -981,7 +979,6 @@ function renderTurmas(){
   [avgPct!=null?avgPct+"%":"—","Média notas"]
  ].map(([v,l])=>`<div class="card"><b>${v}</b><span class="cap">${l}</span></div>`).join("");
 
- // Group tasks by course name, plus any orphan subjects not yet in S.courses
  const groups=S.courses.map(c=>({course:c,name:c.name}));
  const knownNames=new Set(groups.map(g=>g.name.toLowerCase()));
  S.tasks.forEach(t=>{
@@ -1152,16 +1149,28 @@ $("s-turmas").addEventListener("change",e=>{
  save();renderAll();
 });
 
-/* Materiais */
+/* ==================== MATERIAIS ==================== */
 const MK={conteudo:["Conteúdo","var(--c-fac)"],exercicio:["Exercício","var(--terra)"],resumo:["Resumo","var(--c-tra)"],link:["Link","var(--sage)"],anexo:["Anexo","var(--g)"]};
 if(!Array.isArray(S.mats))S.mats=[];
-S.mats=S.mats.filter(m=>m&&typeof m==="object").map((m,idx)=>({id:m.id||Date.now()+idx,k:MK[m.k]?m.k:"conteudo",s:String(m.s||"Geral").trim()||"Geral",t:String(m.t||"Material sem título"),b:String(m.b||""),url:String(m.url||""),file:m.file||null,a:m.a!=null?String(m.a):undefined,st:m.st||undefined}));
-let mSub="Todas",mQ="",prac=null,pendingFile=null;
+S.mats=S.mats.filter(m=>m&&typeof m==="object").map((m,idx)=>({
+ id:m.id||Date.now()+idx,
+ k:MK[m.k]?m.k:"conteudo",
+ s:String(m.s||"Geral").trim()||"Geral",
+ t:String(m.t||"Material sem título"),
+ b:String(m.b||""),
+ url:String(m.url||""),
+ file:m.file||null,
+ extracted:String(m.extracted||""),
+ a:m.a!=null?String(m.a):undefined,
+ st:m.st||undefined
+}));
+let mSub="Todas",mQ="",prac=null,pendingFile=null,lastGenerated=null;
 const blobCache=new Map(),hydratingIds=new Set(),missingFileIds=new Set();
 const normUrl=u=>{const s=String(u||"").trim();if(!s)return"";return /^https?:\/\//i.test(s)?s:"https://"+s};
 const fmtBytes=n=>!n?"":n<1024?n+" B":n<1048576?Math.round(n/1024)+" KB":(n/1048576).toFixed(1)+" MB";
 const fileExt=nm=>{const p=String(nm||"").split(".");return p.length>1?p.pop().toUpperCase().slice(0,5):"ARQ"};
 const normSubj=s=>String(s||"").trim().toLowerCase();
+
 function allSubjects(){
  const seen=new Set(),out=[];
  [...(S.courses||[]).map(courseName),...S.tasks.map(t=>t.s),...S.mats.map(m=>m.s)].forEach(raw=>{
@@ -1172,6 +1181,28 @@ function allSubjects(){
  });
  return out;
 }
+
+/* Extrator de texto leve no cliente para arquivos anexados */
+async function extractTextFromFile(f){
+ if(!f)return "";
+ const ext=fileExt(f.name).toLowerCase();
+ const mime=(f.type||"").toLowerCase();
+ try{
+  if(mime.startsWith("text/")||["txt","md","csv","json","js","py","html","css","xml","log","tex","sql"].includes(ext)){
+   const raw=await f.text();
+   return raw.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().slice(0,18000);
+  }
+  if(mime==="application/pdf"||ext==="pdf"){
+   const buf=await f.arrayBuffer();
+   const raw=new TextDecoder("latin1").decode(buf);
+   const matches=[...raw.matchAll(/\(([^()\\]{3,160})\)/g)].map(m=>m[1]);
+   const clean=matches.filter(s=>/[A-Za-zÀ-ÿ0-9]{2,}/.test(s)&&!/^[0-9.\s-]+$/.test(s)).join(" ").replace(/\s+/g," ").trim();
+   return clean.slice(0,15000);
+  }
+ }catch(e){}
+ return "";
+}
+
 function hydrateMatFiles(){
  S.mats.forEach(m=>{
   const idStr=String(m.id);
@@ -1190,6 +1221,16 @@ function hydrateMatFiles(){
   });
  });
 }
+
+function updateGenSourceSelect(){
+ const sel=$("gensource");if(!sel)return;
+ const prev=sel.value;
+ const pool=S.mats.filter(m=>mSub==="Todas"||normSubj(m.s)===normSubj(mSub));
+ sel.innerHTML=`<option value="__ALL__">${mSub==="Todas"?"Todos os materiais da base":`Toda a disciplina (${esc(mSub)})`}</option>`+
+  pool.map(m=>`<option value="${esc(String(m.id))}">${esc(m.t)} (${esc(m.s)})</option>`).join("");
+ if([...sel.options].some(o=>o.value===prev))sel.value=prev;
+}
+
 function mats(){
  const listEl=$("mlist");if(!listEl)return;
  S.mats=Array.isArray(S.mats)?S.mats:[];
@@ -1198,27 +1239,33 @@ function mats(){
  mSub=matchedSub||"Todas";
  $("mchips").innerHTML=subs.map(s=>`<button type="button" class="${normSubj(s)===normSubj(mSub)?"on":""}" data-s="${esc(s)}">${esc(s)}</button>`).join("");
  const dlEl=$("msubjlist");if(dlEl)dlEl.innerHTML=subList.map(s=>`<option value="${esc(s)}">`).join("");
+ updateGenSourceSelect();
  if(typeof syncFocoSubs==="function")syncFocoSubs();
+
  const L=S.mats.filter(m=>{
   const subOk=mSub==="Todas"||normSubj(m.s)===normSubj(mSub);
   if(!subOk)return false;
   if(!mQ)return true;
-  const hay=(String(m.t||"")+" "+String(m.b||"")+" "+String(m.s||"")+" "+(m.url||"")+" "+(m.file&&m.file.name||"")).toLowerCase();
+  const hay=(String(m.t||"")+" "+String(m.b||"")+" "+String(m.extracted||"")+" "+String(m.s||"")+" "+(m.url||"")+" "+(m.file&&m.file.name||"")).toLowerCase();
   return hay.includes(mQ);
  });
+
  const cntEl=$("mcount");
  if(cntEl)cntEl.textContent=S.mats.length?`${L.length} de ${S.mats.length} ${S.mats.length>1?"itens na base":"item na base"}`:"Base vazia";
+
  listEl.innerHTML=L.slice().reverse().map(m=>{
   const K=MK[m.k]||MK.conteudo;
   const rawUrl=m.url||(m.k==="link"&&/^(https?:\/\/|www\.)/i.test((m.b||"").trim())?m.b.trim():"");
   const cleanUrl=normUrl(rawUrl);
   const bodyTxt=(m.b&&cleanUrl&&normUrl(m.b.trim())===cleanUrl)?"":(m.b||"");
-  const linkCard=cleanUrl?`<a class="mat-att" href="${esc(cleanUrl)}" target="_blank" rel="noopener noreferrer"><span class="mat-att-ic">LINK</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:500">${esc(cleanUrl)}</span><span class="cap">Abrir ↗</span></a>`:"";
   const idStr=String(m.id);
   const fHref=m.file?(m.file.data||blobCache.get(idStr)||""):"";
   const isMissing=m.file&&!fHref&&missingFileIds.has(idStr);
   const isImg=m.file&&fHref&&/^image\//i.test(m.file.type||"");
   const statusTxt=fHref?"pronto para visualizar":isMissing?"anexe novamente para visualizar":"carregando anexo...";
+
+  const linkCard=cleanUrl?`<a class="mat-att" href="${esc(cleanUrl)}" target="_blank" rel="noopener noreferrer"><span class="mat-att-ic">LINK</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:500">${esc(cleanUrl)}</span><span class="cap">Abrir ↗</span></a>`:"";
+
   const fileCard=m.file?`
    ${isImg?`<img src="${fHref}" data-mview="${m.id}" alt="${esc(m.file.name)}" title="Toque para ampliar" style="width:100%;max-height:190px;object-fit:cover;border-radius:12px;margin-top:10px;border:1px solid var(--line);cursor:pointer">`:""}
    <div class="mat-att" style="flex-wrap:wrap">
@@ -1232,21 +1279,37 @@ function mats(){
      ${fHref?`<a class="pl" href="${fHref}" download="${esc(m.file.name)}" style="text-decoration:none;color:var(--ink)">Baixar ↓</a>`:""}
     </div>
    </div>`:"";
+
   const stOk=(m.st&&m.st.ok)||0,stN=(m.st&&m.st.n)||0;
-  return `<div class="card"><div class="row"><span class="pl"><i class="dot" style="background:${K[1]}"></i>${K[0]}</span><span class="cap">${esc(m.s)}</span><button type="button" class="del" data-mdel="${m.id}" aria-label="Remover" style="margin-left:auto">×</button></div><div class="tt" style="margin:6px 0 4px">${esc(m.t)}</div>${bodyTxt?`<div class="pre">${esc(bodyTxt)}</div>`:""}${linkCard}${fileCard}${m.k==="exercicio"?`<details><summary class="cap" style="margin-top:8px">Ver resposta · acertos ${stOk}/${stN}</summary><div class="pre ans">${esc(m.a||"Sem gabarito cadastrado.")}</div></details>`:""}</div>`}).join("")||`<div class="card cap" style="grid-column:1/-1">${S.mats.length?"Nenhum material corresponde ao filtro ou busca atual. Clique em <b>Todas</b> acima para ver toda a base.":"Nenhum material cadastrado ainda. Use o formulário abaixo para adicionar conteúdos, links ou anexos."}</div>`;
+  return `<div class="card">
+   <div class="row">
+    <span class="pl"><i class="dot" style="background:${K[1]}"></i>${K[0]}</span>
+    <span class="cap">${esc(m.s)}</span>
+    <button type="button" class="pl" data-mgen-item="${m.id}" title="Gerar resumo ou questões deste item" style="margin-left:auto;cursor:pointer;color:var(--g);font-size:12px">Gerar ✨</button>
+    <button type="button" class="del" data-mdel="${m.id}" aria-label="Remover" style="min-width:34px;min-height:34px">×</button>
+   </div>
+   <div class="tt" style="margin:6px 0 4px">${esc(m.t)}</div>
+   ${bodyTxt?`<div class="pre">${esc(bodyTxt)}</div>`:""}
+   ${linkCard}
+   ${fileCard}
+   ${m.k==="exercicio"?`<details><summary class="cap" style="margin-top:8px">Ver resposta · acertos ${stOk}/${stN}</summary><div class="pre ans">${esc(m.a||"Sem gabarito cadastrado.")}</div></details>`:""}
+  </div>`}).join("")||`<div class="card cap" style="grid-column:1/-1">${S.mats.length?"Nenhum material corresponde ao filtro ou busca atual. Clique em <b>Todas</b> acima para ver toda a base.":"Nenhum material cadastrado ainda. Use o formulário acima para adicionar conteúdos, links ou anexos."}</div>`;
+
  hydrateMatFiles();
- drawPrac()}
+ drawPrac();
+}
 
 function drawPrac(){
  const el=$("pracbox");if(!el)return;
  if(!prac){el.innerHTML="";return}
  if(prac.i>=prac.q.length){el.innerHTML=`<div class="card" style="text-align:center"><div class="big">${prac.ok}/${prac.q.length}</div><div class="cap" style="margin-bottom:12px">Simulado concluído</div><button type="button" class="btn" data-m="end">Fechar</button></div>`;return}
  const q=prac.q[prac.i];
- el.innerHTML=`<div class="card" style="border-color:var(--sage)"><div class="cap">Questão ${prac.i+1} de ${prac.q.length} · ${esc(q.s)}</div><div class="tt" style="margin:4px 0">${esc(q.t)}</div><div class="pre">${esc(q.b)}</div>${prac.show?`<div class="pre ans"><b>Resposta</b><br>${esc(q.a||"Sem gabarito cadastrado.")}</div><div class="two" style="margin-top:12px"><button type="button" class="btn s" data-m="no">Errei</button><button type="button" class="btn" data-m="yes">Acertei</button></div>`:`<textarea class="in" rows="3" placeholder="Rascunhe sua resposta" style="margin:12px 0 8px"></textarea><button type="button" class="btn" data-m="show" style="width:100%">Ver resposta</button>`}<button type="button" class="btn s" data-m="end" style="width:100%;margin-top:8px;height:40px">Encerrar</button></div>`}
+ el.innerHTML=`<div class="card" style="border-color:var(--sage)"><div class="cap">Questão ${prac.i+1} de ${prac.q.length} · ${esc(q.s)}</div><div class="tt" style="margin:4px 0">${esc(q.t)}</div><div class="pre">${esc(q.b)}</div>${prac.show?`<div class="pre ans"><b>Resposta</b><br>${esc(q.a||"Sem gabarito cadastrado.")}</div><div class="two" style="margin-top:12px"><button type="button" class="btn s" data-m="no">Errei</button><button type="button" class="btn" data-m="yes">Acertei</button></div>`:`<textarea class="in" rows="3" placeholder="Rascunhe sua resposta" style="margin:12px 0 8px"></textarea><button type="button" class="btn" data-m="show" style="width:100%">Ver resposta</button>`}<button type="button" class="btn s" data-m="end" style="width:100%;margin-top:8px;height:40px">Encerrar</button></div>`;
+}
 
 function setPendingFile(f){
  if(!f)return;
- if(f.size>25*1024*1024){$("mmsg").textContent="Arquivo acima de 25 MB. Para arquivos muito pesados, cole o link do Drive acima.";return}
+ if(f.size>25*1024*1024){$("mmsg").style.color="var(--urg)";$("mmsg").textContent="Arquivo acima de 25 MB. Para arquivos muito pesados, cole o link do Drive acima.";return}
  pendingFile=f;
  $("mfileinfo").textContent=`Pronto para salvar: ${f.name} (${fmtBytes(f.size)})`;
  $("mfileclear").style.display="inline-flex";
@@ -1264,9 +1327,9 @@ function clearPendingFile(){
 
 $("mdrop").addEventListener("click",e=>{if(e.target.id==="mfileclear")return;$("mfile").click()});
 $("mdrop").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("mfile").click()}});
-$("mdrop").addEventListener("dragover",e=>{e.preventDefault();$("mdrop").style.borderColor="var(--g)"});
-$("mdrop").addEventListener("dragleave",()=>{$("mdrop").style.borderColor=""});
-$("mdrop").addEventListener("drop",e=>{e.preventDefault();$("mdrop").style.borderColor="";if(e.dataTransfer.files&&e.dataTransfer.files[0])setPendingFile(e.dataTransfer.files[0])});
+$("mdrop").addEventListener("dragover",e=>{e.preventDefault();$("mdrop").classList.add("drag")});
+$("mdrop").addEventListener("dragleave",()=>{$("mdrop").classList.remove("drag")});
+$("mdrop").addEventListener("drop",e=>{e.preventDefault();$("mdrop").classList.remove("drag");if(e.dataTransfer.files&&e.dataTransfer.files[0])setPendingFile(e.dataTransfer.files[0])});
 $("mfileclear").addEventListener("click",e=>{e.stopPropagation();clearPendingFile();$("mmsg").textContent=""});
 $("mfile").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(f)setPendingFile(f)});
 const fileToDataURL=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(f)});
@@ -1286,25 +1349,24 @@ async function saveNewMaterial(){
 
  const id=Date.now();
  const subj=$("ms").value.trim()||(mSub!=="Todas"?mSub:"Geral");
- let fileMeta=null;
+ let fileMeta=null,extracted="";
  if(f){
-  msgEl.textContent="Salvando anexo na base...";
+  msgEl.textContent="Processando e salvando anexo...";
   const objUrl=URL.createObjectURL(f);
   blobCache.set(String(id),objUrl);
   fileMeta={name:f.name,type:f.type||"application/octet-stream",size:f.size};
+  extracted=await extractTextFromFile(f);
   let storedInIdb=false;
-  try{
-   await matDB.put(id,f);
-   storedInIdb=true;
-  }catch(err){
-   storedInIdb=false;
-  }
-  if(!storedInIdb&&f.size<=2.8*1024*1024){
+  try{await matDB.put(id,f);storedInIdb=true}catch(err){storedInIdb=false}
+  /* Salva também DataURL em arquivos até 1.8 MB para garantir persistência mesmo sem IndexedDB */
+  if(f.size<=1.8*1024*1024){
+   try{fileMeta.data=await fileToDataURL(f)}catch(e2){}
+  }else if(!storedInIdb&&f.size<=3.2*1024*1024){
    try{fileMeta.data=await fileToDataURL(f)}catch(e2){}
   }
  }
 
- const m={id,k,s:subj,t:ti,b:bo,url:url||"",file:fileMeta};
+ const m={id,k,s:subj,t:ti,b:bo,url:url||"",file:fileMeta,extracted};
  if(k==="exercicio"){m.a=$("ma").value.trim();m.st={ok:0,n:0}}
  S.mats.push(m);
  try{
@@ -1326,12 +1388,179 @@ async function saveNewMaterial(){
  mSub="Todas";
  if(mQ){mQ="";$("mq").value=""}
  msgEl.style.color="var(--g)";
- msgEl.textContent=`Material "${ti}" adicionado à base (${S.mats.length} no total)!`;
+ msgEl.textContent=`Material "${ti}" salvo na base (${S.mats.length} no total)!`;
  mats();
  $("mlist").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 
 $("mform").addEventListener("submit",e=>{e.preventDefault();saveNewMaterial()});
+
+/* Geração inteligente a partir dos materiais e anexos */
+function collectContextFromPool(pool){
+ return pool.map(m=>{
+  const parts=[`[${(MK[m.k]||MK.conteudo)[0]} - ${m.s}] Título: ${m.t}`];
+  if(m.b)parts.push(`Anotações: ${m.b}`);
+  if(m.extracted)parts.push(`Conteúdo do anexo (${m.file?m.file.name:"arquivo"}): ${m.extracted}`);
+  else if(m.file)parts.push(`Arquivo anexado: ${m.file.name} (${fileExt(m.file.name)})`);
+  if(m.url)parts.push(`Link de referência: ${m.url}`);
+  return parts.join("\n");
+ }).join("\n\n---\n\n");
+}
+
+function generateLocalFromMaterials(pool,type,focus){
+ const subj=pool.length===1?pool[0].s:(mSub!=="Todas"?mSub:(pool[0]?.s||"Geral"));
+ const baseName=pool.length===1?pool[0].t:`Base de ${subj} (${pool.length} ${pool.length>1?"materiais":"material"})`;
+ const rawTexts=pool.map(m=>[m.b,m.extracted].filter(Boolean).join(" ")).filter(Boolean);
+ const allSentences=rawTexts.join(". ")
+  .split(/[.!?\n]+/)
+  .map(s=>s.trim())
+  .filter(s=>s.length>=22&&s.length<=280);
+ const focusLow=focus.toLowerCase();
+ const prioritized=focusLow
+  ?[...allSentences.filter(s=>s.toLowerCase().includes(focusLow)),...allSentences.filter(s=>!s.toLowerCase().includes(focusLow))]
+  :allSentences;
+ const uniqueSentences=[...new Set(prioritized)].slice(0,8);
+
+ if(type==="resumo"){
+  const bullets=uniqueSentences.length
+   ?uniqueSentences.map(s=>`• ${s}.`).join("\n")
+   :pool.map(m=>`• ${m.t}${m.file?` (anexo: ${m.file.name})`:""}${m.url?` — ${m.url}`:""}`).join("\n");
+  return {
+   k:"resumo",
+   s:subj,
+   t:`Resumo · ${baseName}${focus?` (${focus})`:""}`,
+   b:`Síntese gerada a partir de ${pool.length} ${pool.length>1?"materiais":"material"}:\n\n${bullets}\n\nFontes consultadas: ${pool.map(m=>m.t).join(", ")}.`
+  };
+ }
+
+ if(type==="roteiro"){
+  const topics=pool.map((m,i)=>{
+   const hint=m.extracted||m.b?`: ${(m.extracted||m.b).slice(0,110).trim()}...`:m.file?` [Revisar anexo: ${m.file.name}]`:m.url?` [Consultar link: ${m.url}]`:"";
+   return `${i+1}. ${m.t}${hint}`;
+  }).join("\n");
+  return {
+   k:"resumo",
+   s:subj,
+   t:`Roteiro de revisão · ${subj}`,
+   b:`Sequência sugerida de estudo${focus?` com foco em ${focus}`:""}:\n\n${topics}\n\nDica: leia cada item, feche o material e tente explicar em voz alta.`
+  };
+ }
+
+ /* Exercícios */
+ const qs=[];
+ uniqueSentences.slice(0,3).forEach((sent,idx)=>{
+  const words=sent.split(/\s+/);
+  const cut=Math.max(4,Math.ceil(words.length*0.6));
+  qs.push({
+   t:`Questão ${idx+1} · ${baseName}`,
+   b:`Com base nos materiais de ${subj}${focus?` (foco: ${focus})`:""}, explique e complete a ideia abaixo:\n"${words.slice(0,cut).join(" ")}..."`,
+   a:sent
+  });
+ });
+ while(qs.length<3){
+  const m=pool[qs.length%pool.length];
+  const ref=m.file?`o arquivo "${m.file.name}"`:m.url?`o link ${m.url}`:`o material "${m.t}"`;
+  qs.push({
+   t:`Questão ${qs.length+1} · ${m.t}`,
+   b:`Revise ${ref} (${m.s}) e sintetize os 3 conceitos principais abordados${focus?` relacionados a ${focus}`:""}.`,
+   a:(m.extracted||m.b||`Consulte "${m.t}" para validar os pontos-chave.`).slice(0,400)
+  });
+ }
+ return {
+  k:"exercicio",
+  s:subj,
+  t:`Lista de revisão · ${baseName}`,
+  b:qs.map((q,i)=>`${i+1}) ${q.b}`).join("\n\n"),
+  a:qs.map((q,i)=>`${i+1}) ${q.a}`).join("\n\n"),
+  items:qs
+ };
+}
+
+async function runMaterialGeneration(forcedItemId=null){
+ const msgEl=$("genmsg"),prevEl=$("genpreview");
+ if(forcedItemId){
+  const box=$("mgenbox");box.open=true;
+  updateGenSourceSelect();
+  $("gensource").value=String(forcedItemId);
+  box.scrollIntoView({behavior:"smooth",block:"center"});
+ }
+ const srcVal=$("gensource").value;
+ const type=$("gentype").value;
+ const focus=$("genfocus").value.trim();
+ const pool=srcVal==="__ALL__"
+  ?S.mats.filter(m=>mSub==="Todas"||normSubj(m.s)===normSubj(mSub))
+  :S.mats.filter(m=>String(m.id)===String(srcVal));
+
+ if(!pool.length){
+  msgEl.style.color="var(--urg)";
+  msgEl.textContent="Adicione pelo menos um material, link ou anexo antes de gerar conteúdos.";
+  prevEl.style.display="none";
+  return;
+ }
+
+ msgEl.style.color="var(--mute)";
+ msgEl.textContent="Analisando materiais anexados e gerando conteúdo...";
+
+ /* Tenta usar IA se disponível no ambiente; caso contrário usa o gerador local estruturado */
+ try{
+  if(window.claude&&typeof claude.use==="function"){
+   const sm=await claude.use("sample");
+   if(sm){
+    const ctx=collectContextFromPool(pool).slice(0,12000);
+    const subj=pool[0].s;
+    const prompt=type==="exercicios"
+     ?`Com base APENAS nos materiais abaixo da disciplina "${subj}"${focus?` (foco: ${focus})`:""}, crie 3 exercícios de revisão em português do Brasil. Responda somente JSON sem markdown: [{"t":"título","b":"enunciado","a":"resposta"}]\n\nMATERIAIS:\n${ctx}`
+     :`Com base APENAS nos materiais abaixo da disciplina "${subj}"${focus?` (foco: ${focus})`:""}, crie um ${type==="roteiro"?"roteiro de estudos em tópicos":"resumo estruturado"} claro e objetivo em português do Brasil. Responda somente JSON sem markdown: {"t":"título","b":"conteúdo completo"}\n\nMATERIAIS:\n${ctx}`;
+    const r=await sm(prompt);
+    const parsed=JSON.parse(r.text.replace(/```json|```/g,"").trim());
+    if(type==="exercicios"&&Array.isArray(parsed)){
+     lastGenerated={
+      k:"exercicio",s:subj,
+      t:`Exercícios gerados · ${pool.length===1?pool[0].t:subj}`,
+      b:parsed.map((q,i)=>`${i+1}) ${q.b}`).join("\n\n"),
+      a:parsed.map((q,i)=>`${i+1}) ${q.a}`).join("\n\n"),
+      items:parsed.map((q,i)=>({t:String(q.t||`Questão ${i+1}`),b:String(q.b||""),a:String(q.a||"")}))
+     };
+    }else if(parsed&&parsed.b){
+     lastGenerated={k:"resumo",s:subj,t:String(parsed.t||`Resumo · ${subj}`),b:String(parsed.b)};
+    }
+    if(lastGenerated){
+     $("genout-title").textContent=lastGenerated.t;
+     $("genout-body").textContent=lastGenerated.b+(lastGenerated.a?"\n\nGabarito:\n"+lastGenerated.a:"");
+     prevEl.style.display="block";
+     msgEl.style.color="var(--g)";
+     msgEl.textContent="Conteúdo gerado com sucesso a partir dos materiais anexados!";
+     return;
+    }
+   }
+  }
+ }catch(e){}
+
+ lastGenerated=generateLocalFromMaterials(pool,type,focus);
+ $("genout-title").textContent=lastGenerated.t;
+ $("genout-body").textContent=lastGenerated.b+(lastGenerated.a?"\n\nGabarito:\n"+lastGenerated.a:"");
+ prevEl.style.display="block";
+ msgEl.style.color="var(--g)";
+ msgEl.textContent="Conteúdo gerado a partir da sua base de materiais!";
+}
+
+function saveGeneratedToBase(){
+ if(!lastGenerated)return;
+ const baseId=Date.now();
+ if(lastGenerated.k==="exercicio"&&Array.isArray(lastGenerated.items)){
+  lastGenerated.items.forEach((q,i)=>{
+   S.mats.push({id:baseId+i,k:"exercicio",s:lastGenerated.s,t:q.t,b:q.b,a:q.a,url:"",file:null,extracted:"",st:{ok:0,n:0}});
+  });
+ }else{
+  S.mats.push({id:baseId,k:lastGenerated.k||"resumo",s:lastGenerated.s,t:lastGenerated.t,b:lastGenerated.b,url:"",file:null,extracted:""});
+ }
+ save();
+ $("genmsg").style.color="var(--g)";
+ $("genmsg").textContent="Salvo na sua base de materiais!";
+ $("genpreview").style.display="none";
+ lastGenerated=null;
+ mats();
+}
 
 function buildPracticeFromBase(){
  const pool=S.mats.filter(m=>mSub==="Todas"||normSubj(m.s)===normSubj(mSub));
@@ -1341,45 +1570,20 @@ function buildPracticeFromBase(){
   return;
  }
  const generated=[];
- const existingEx=pool.filter(m=>m.k==="exercicio");
- existingEx.forEach(ex=>{
-  if(!ex.st)ex.st={ok:0,n:0};
-  generated.push(ex);
- });
- const notes=pool.filter(m=>m.k!=="exercicio");
- notes.forEach((item,idx)=>{
-  const txt=(item.b||"").trim();
+ pool.filter(m=>m.k==="exercicio").forEach(ex=>{if(!ex.st)ex.st={ok:0,n:0};generated.push(ex)});
+ pool.filter(m=>m.k!=="exercicio").forEach((item,idx)=>{
+  const txt=([item.b,item.extracted].filter(Boolean).join(" ")).trim();
   const sentences=txt.split(/[.!?\n]+/).map(s=>s.trim()).filter(s=>s.length>=18);
   if(sentences.length){
    const keyLine=sentences[0];
    const words=keyLine.split(/\s+/);
    const prompt=words.length>6
-    ?`Com base em "${item.t}", complete ou explique o conceito central:
-"${words.slice(0,Math.ceil(words.length*0.65)).join(" ")} ..."`
-    :`Explique com suas palavras o ponto principal de "${item.t}":
-"${keyLine}"`;
-   generated.push({
-    id:"sim-"+item.id+"-"+idx,
-    k:"exercicio",
-    s:item.s,
-    t:`Revisão ativa · ${item.t}`,
-    b:prompt,
-    a:txt,
-    st:{ok:0,n:0},
-    ephemeral:true
-   });
+    ?`Com base em "${item.t}", complete ou explique o conceito central:\n"${words.slice(0,Math.ceil(words.length*0.65)).join(" ")} ..."`
+    :`Explique com suas palavras o ponto principal de "${item.t}":\n"${keyLine}"`;
+   generated.push({id:"sim-"+item.id+"-"+idx,k:"exercicio",s:item.s,t:`Revisão ativa · ${item.t}`,b:prompt,a:txt.slice(0,500),st:{ok:0,n:0},ephemeral:true});
   }else{
    const ref=item.file?`arquivo "${item.file.name}"`:item.url?`link ${item.url}`:`material "${item.t}"`;
-   generated.push({
-    id:"sim-"+item.id+"-"+idx,
-    k:"exercicio",
-    s:item.s,
-    t:`Autoavaliação · ${item.t}`,
-    b:`Revise o ${ref} da disciplina ${item.s} e escreva os 3 pontos mais importantes que você lembra sem consultar.`,
-    a:`Consulte "${item.t}" (${item.file?item.file.name:item.url||"seu resumo"}) para conferir sua resposta.`,
-    st:{ok:0,n:0},
-    ephemeral:true
-   });
+   generated.push({id:"sim-"+item.id+"-"+idx,k:"exercicio",s:item.s,t:`Autoavaliação · ${item.t}`,b:`Revise o ${ref} da disciplina ${item.s} e escreva os 3 pontos mais importantes que você lembra sem consultar.`,a:`Consulte "${item.t}" (${item.file?item.file.name:item.url||"seu resumo"}) para conferir sua resposta.`,st:{ok:0,n:0},ephemeral:true});
   }
  });
  const shuffled=generated.sort((a,b)=>((a.st&&a.st.ok)||0)/(((a.st&&a.st.n)||1))-((b.st&&b.st.ok)||0)/(((b.st&&b.st.n)||1)));
@@ -1390,6 +1594,7 @@ function buildPracticeFromBase(){
  $("pracbox").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 
+/* Visualizador modal de arquivos anexados */
 async function openMatViewer(mid){
  const m=S.mats.find(x=>String(x.id)===String(mid));
  if(!m||!m.file)return;
@@ -1401,19 +1606,18 @@ async function openMatViewer(mid){
  modal.style.display="flex";
 
  let href=m.file.data||blobCache.get(String(m.id))||"";
- let rawBlob=null;
  if(!href){
   try{
-   rawBlob=await matDB.get(m.id);
-   if(rawBlob){
-    href=URL.createObjectURL(rawBlob);
-    blobCache.set(String(m.id),href);
-   }
+   const rawBlob=await matDB.get(m.id);
+   if(rawBlob){href=URL.createObjectURL(rawBlob);blobCache.set(String(m.id),href)}
   }catch(e){}
  }
  if(!href){
   dlEl.style.display="none";
-  body.innerHTML='<div style="text-align:center;padding:24px"><div class="tt" style="margin-bottom:6px">Arquivo não disponível</div><div class="cap">Este anexo foi salvo apenas na memória de uma sessão anterior. Anexe o arquivo novamente para visualizar.</div></div>';
+  body.innerHTML=`<div style="text-align:center;padding:24px;max-width:440px">
+   <div class="tt" style="margin-bottom:6px">Arquivo não disponível</div>
+   <div class="cap">${m.extracted?`Texto extraído salvo:<br><br><div class="pre" style="text-align:left;background:var(--card);padding:10px;border-radius:10px">${esc(m.extracted.slice(0,2000))}</div>`:"Este anexo foi salvo apenas na sessão anterior. Anexe o arquivo novamente para visualizar."}</div>
+  </div>`;
   return;
  }
  dlEl.style.display="inline-flex";
@@ -1453,74 +1657,66 @@ if($("mv-close"))$("mv-close").addEventListener("click",()=>{$("matviewer").styl
 if($("matviewer"))$("matviewer").addEventListener("click",e=>{if(e.target.id==="matviewer"){$("matviewer").style.display="none";$("mv-body").innerHTML=""}});
 document.addEventListener("keydown",e=>{const mv=$("matviewer");if(e.key==="Escape"&&mv&&mv.style.display==="flex"){mv.style.display="none";$("mv-body").innerHTML=""}});
 
+/* Delegação unificada de cliques na aba Materiais */
 $("s-materiais").addEventListener("click",e=>{
  const viewTarget=e.target.closest("[data-mview]");
  if(viewTarget){openMatViewer(viewTarget.dataset.mview);return}
- const b=e.target.closest("button");if(!b)return;
- if(b.dataset.s){mSub=b.dataset.s;mats();return}
- if(b.dataset.mdel){
-  const mid=b.dataset.mdel;
+
+ const genItemBtn=e.target.closest("[data-mgen-item]");
+ if(genItemBtn){runMaterialGeneration(genItemBtn.dataset.mgenItem);return}
+
+ const delBtn=e.target.closest("[data-mdel]");
+ if(delBtn){
+  const mid=delBtn.dataset.mdel;
   S.mats=S.mats.filter(m=>String(m.id)!==String(mid));
   if(blobCache.has(String(mid))){URL.revokeObjectURL(blobCache.get(String(mid)));blobCache.delete(String(mid))}
   matDB.del(mid).catch(()=>{});
   save();mats();return;
  }
- const a=b.dataset.m;
- if(a==="end"){prac=null;drawPrac();return}
- if(a==="show"){prac.show=true;drawPrac();return}
- if(a==="yes"||a==="no"){
-  const q=prac.q[prac.i];
-  if(!q.st)q.st={ok:0,n:0};
-  q.st.n++;
-  if(a==="yes"){q.st.ok++;prac.ok++}
-  prac.i++;prac.show=false;
-  if(!q.ephemeral)save();
-  drawPrac();return;
- }
- if(b.id==="mprac"){
-  const q=S.mats.filter(m=>m.k==="exercicio"&&(mSub==="Todas"||normSubj(m.s)===normSubj(mSub))).map(x=>{if(!x.st)x.st={ok:0,n:0};return x}).sort((x,y)=>x.st.ok/(x.st.n||1)-y.st.ok/(y.st.n||1));
-  if(!q.length){
-   buildPracticeFromBase();
-   return;
+
+ const subBtn=e.target.closest("#mchips button[data-s]");
+ if(subBtn){mSub=subBtn.dataset.s;mats();return}
+
+ const pracAct=e.target.closest("[data-m]");
+ if(pracAct){
+  const a=pracAct.dataset.m;
+  if(a==="end"){prac=null;drawPrac();return}
+  if(a==="show"){prac.show=true;drawPrac();return}
+  if(a==="yes"||a==="no"){
+   const q=prac.q[prac.i];
+   if(!q.st)q.st={ok:0,n:0};
+   q.st.n++;
+   if(a==="yes"){q.st.ok++;prac.ok++}
+   prac.i++;prac.show=false;
+   if(!q.ephemeral)save();
+   drawPrac();return;
   }
+ }
+
+ const btn=e.target.closest("button");
+ if(!btn)return;
+ if(btn.id==="mprac"){
+  const q=S.mats.filter(m=>m.k==="exercicio"&&(mSub==="Todas"||normSubj(m.s)===normSubj(mSub))).map(x=>{if(!x.st)x.st={ok:0,n:0};return x}).sort((x,y)=>x.st.ok/(x.st.n||1)-y.st.ok/(y.st.n||1));
+  if(!q.length){buildPracticeFromBase();return}
   prac={q,i:0,ok:0,show:false};drawPrac();$("pracbox").scrollIntoView({behavior:"smooth",block:"nearest"});return;
  }
- if(b.id==="mgenbase"){
-  buildPracticeFromBase();
-  return;
+ if(btn.id==="mgenbase"){
+  const box=$("mgenbox");box.open=true;box.scrollIntoView({behavior:"smooth",block:"center"});
+  runMaterialGeneration();return;
  }
- if(b.id==="ggo")gerar();
+ if(btn.id==="gendo"){runMaterialGeneration();return}
+ if(btn.id==="gensave"){saveGeneratedToBase();return}
 });
 $("mq").addEventListener("input",e=>{mQ=e.target.value.trim().toLowerCase();mats()});
 $("mk").innerHTML=Object.keys(MK).map(k=>`<option value="${k}">${MK[k][0]}</option>`).join("");
-async function gerar(){const s=$("gs").value.trim()||"Geral",tp=$("gt").value.trim(),g=$("gmsg");if(!tp){g.textContent="Informe o tópico.";return}
- g.textContent="Gerando...";
- try{const sm=await claude.use("sample");if(!sm){g.textContent="Geração indisponível aqui.";return}
-  const r=await sm(`Crie 3 exercícios de nível universitário sobre "${tp}" (disciplina: ${s}), em português do Brasil. Responda somente com JSON, sem markdown: [{"t":"título curto","b":"enunciado","a":"resolução resumida"}]`);
-  const arr=JSON.parse(r.text.replace(/```json|```/g,"").trim());
-  arr.slice(0,5).forEach((x,i)=>S.mats.push({id:Date.now()+i,k:"exercicio",s,t:String(x.t||tp),b:String(x.b||""),a:String(x.a||""),st:{ok:0,n:0}}));
-  save();g.textContent=`${Math.min(arr.length,5)} exercícios adicionados.`;mSub=s;mats()}
- catch(err){g.textContent="Não foi possível gerar agora. Tente de novo ou adicione manualmente."}}
-try{claude.use("sample").then(s=>{if(s)$("mgen").style.display="block"}).catch(()=>{})}catch(e){}
 
 /* Login e Perfil */
 function renderCourses(){const el=$("pcourses");if(!el)return;const cs=S.courses||[];el.innerHTML=cs.length?cs.map(c=>`<span class="pl"><i class="dot" style="background:var(--c-fac)"></i>${esc(courseName(c))}</span>`).join(""):""}
 function applyUser(){greetUser();$("pname").textContent=S.name||"Estudante";$("pmail").textContent=S.email||"";renderCourses()}
 function enter(n,e){S.name=n;S.email=e||"";save();$("login").style.display="none";applyUser()}
-$("peditbtn").onclick=()=>{
- $("pnamein").value=S.name||"";
- $("peditbox").style.display="block";
- $("pnamein").focus();
-};
+$("peditbtn").onclick=()=>{$("pnamein").value=S.name||"";$("peditbox").style.display="block";$("pnamein").focus()};
 $("pcancel").onclick=()=>{$("peditbox").style.display="none"};
-function saveProfileName(){
- const v=$("pnamein").value.trim();
- if(!v)return;
- S.name=v;
- save();
- applyUser();
- $("peditbox").style.display="none";
-}
+function saveProfileName(){const v=$("pnamein").value.trim();if(!v)return;S.name=v;save();applyUser();$("peditbox").style.display="none"}
 $("psave").onclick=saveProfileName;
 $("pnamein").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();saveProfileName()}else if(e.key==="Escape"){$("peditbox").style.display="none"}});
 
@@ -1531,6 +1727,7 @@ $("lgo").onclick=async()=>{let nm="",em="";$("lmsg").textContent="";
 $("lenter").onclick=()=>{const v=$("lname").value.trim();if(v)enter(v,"")};
 $("logout").onclick=()=>{gTok="";S.name="";S.email="";save();$("peditbox").style.display="none";$("lmanual").style.display="none";$("lname").value="";$("login").style.display="flex";applyUser()};
 document.querySelector(".fab").onclick=()=>{resetItemForm();document.querySelector('#seg button[data-v="f"]').click();const d=document.getElementById("fcard");d.open=true;d.scrollIntoView({block:"center"})};
+
 /* Google: login e Classroom */
 let gTok="",gExp=0,gOk=true,gForce=true;
 function hasClassroomScope(r){
@@ -1575,10 +1772,7 @@ async function gclass(tok){
       do{
         const j=await gget(`${B}/${c.id}/courseWork/-/studentSubmissions?userId=me&pageSize=100`+(p?"&pageToken="+p:""),tok);
         (j.studentSubmissions||[]).forEach(s=>{
-          sub[s.courseWorkId]={
-            state:s.state,
-            grade:s.assignedGrade??s.draftGrade??null
-          };
+          sub[s.courseWorkId]={state:s.state,grade:s.assignedGrade??s.draftGrade??null};
         });
         p=j.nextPageToken||"";
       }while(p);
@@ -1598,15 +1792,7 @@ async function gclass(tok){
             dueStr=ymd(addD(7));
           }
           const infoSub=sub[w.id]||{};
-          out.push({
-            gid:c.id+":"+w.id,
-            t:w.title||"Atividade",
-            s:c.name||"Classroom",
-            due:dueStr,
-            w:w.maxPoints||10,
-            grade:infoSub.grade,
-            done:infoSub.state==="TURNED_IN"||infoSub.state==="RETURNED"
-          });
+          out.push({gid:c.id+":"+w.id,t:w.title||"Atividade",s:c.name||"Classroom",due:dueStr,w:w.maxPoints||10,grade:infoSub.grade,done:infoSub.state==="TURNED_IN"||infoSub.state==="RETURNED"});
         });
         p=j.nextPageToken||"";
       }while(p);
